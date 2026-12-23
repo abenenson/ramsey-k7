@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "Please cite the accompanying manuscript when using this formalization."
+title: "Marked cliques and the Ramsey multiplicity of K7 (Lean formalization)"
+type: software
+authors:
+  - family-names: Benenson
+    given-names: Adam
+    orcid: https://orcid.org/0009-0004-9410-929X
+version: 1.0.0
+date-released: 2026-12-23
+repository-code: https://github.com/abenenson/ramsey-k7
+license: Apache-2.0
+keywords:
+  - Lean 4
+  - formal verification
+  - extremal graph theory
+  - Ramsey multiplicity
+  - flag algebras
+  - polynomial inequalities
+preferred-citation:
+  type: unpublished
+  authors:
+    - family-names: Benenson
+      given-names: Adam
+      orcid: https://orcid.org/0009-0004-9410-929X
+  title: "Marked cliques and the Ramsey multiplicity of K7"
+  url: https://github.com/abenenson/ramsey-k7/blob/main/paper/ramsey-k7.pdf
+  year: 2026
+  month: 12
