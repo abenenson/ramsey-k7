@@ -1,0 +1,12 @@
+Ramsey multiplicity of seven-cliques
+
+The finite sampling, flag and comparison arguments draw on jamesal1's
+17 December 2026 proof for constant 89d. Files marked as adaptations use
+portions of its Lean code under Apache License 2.0 (see LICENSE).
+https://github.com/jamesal1/ramsey_proofs/tree/1f1bdfb46169602c71b3578d67855ac70e975eb0/c89d
+
+The six-clique certificate search started from Ricardo Pinho's data.
+https://github.com/rpinho/math-certificates/tree/603b40c6fee0f0c8a5b6cfa2b07f6f96545fb857/c89c/round3
+
+The price searches draw on Lluis Eriksson's factors (see LICENSE-Eriksson).
+https://github.com/lluiseriksson/ramsey-k7-flag-cascade/tree/dc9778a20f79ed56660affa17f30a622a7f49683/certificates
