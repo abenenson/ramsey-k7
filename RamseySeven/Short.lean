@@ -1,7 +1,7 @@
-import RamseySeven.Minority
-import RamseySeven.UniformSlack
-import RamseySeven.ShortComparison
-import RamseySeven.BaseJoin
+import RamseySeven.Sampling.Minority
+import RamseySeven.Sampling.UniformSlack
+import RamseySeven.TwoPrice.Comparison
+import RamseySeven.Certificates.Base.BaseJoin
 
 /-! # Ramsey multiplicity of seven-cliques from two prices -/
 

@@ -1,6 +1,6 @@
-import RamseySeven.ClassCount
-import RamseySeven.FrontierTicket
-import RamseySeven.ShortTicket
+import RamseySeven.Limitations.ClassCount
+import RamseySeven.FivePrice.Ticket
+import RamseySeven.TwoPrice.Ticket
 
 /-! # Fixed-weight obstruction to removing the two within-class overlap families
 

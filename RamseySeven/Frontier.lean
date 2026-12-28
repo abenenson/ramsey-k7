@@ -1,9 +1,9 @@
-import RamseySeven.Minority
-import RamseySeven.UniformSlack
-import RamseySeven.Ceilings
-import RamseySeven.NextJoin
-import RamseySeven.FrontierComparison
-import RamseySeven.BaseJoin
+import RamseySeven.Sampling.Minority
+import RamseySeven.Sampling.UniformSlack
+import RamseySeven.Limitations.Ceilings
+import RamseySeven.Certificates.Next.NextJoin
+import RamseySeven.FivePrice.Comparison
+import RamseySeven.Certificates.Base.BaseJoin
 
 /-! # Ramsey multiplicity of seven-cliques from five prices -/
 
