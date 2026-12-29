@@ -236,15 +236,20 @@
   pdfauthor={Adam Benenson},pdflang={en},
   pdfsubject={A lower bound for the limiting density of monochromatic seven-sets},
   bookmarksnumbered=true,bookmarksopen=true,bookmarksopenlevel=1}
+% Raise the link target of the next equation by the given extra height, so
+% that a link to a tall display shows all of it. This moves nothing in print.
+\newcommand{\targethook}{}
+\newcommand{\raisetarget}[1]{\gdef\targethook{\gdef\targethook{}%
+  \renewcommand*{\HyperRaiseLinkHook}{\addtolength{\HyperRaiseLinkLength}{#1}}}}
+\AtBeginEnvironment{equation}{\targethook}
 \author{Adam Benenson\thanks{\raggedright\urlstyle{tt}\href{mailto:adam@adambenenson.com}{adam@adambenenson.com}
-\textperiodcentered{} Lean~4: \url{https://github.com/abenenson/ramsey-k7},~v1.0.0.}}
+\textperiodcentered{} Lean~4: \url{https://github.com/abenenson/ramsey-k7},~v1.1.0.}}
 \date{December 2026}
 \newcommand{\E}{\mathbb E}
 \newcommand{\Prob}{\mathbb P}
 \newcommand{\ind}{\mathbf 1}
 \newcommand{\red}{\mathrm R}
 \newcommand{\blue}{\mathrm B}
-\newcommand{\LL}{L_{\mathrm{five}}}
 \newcommand{\LS}{L_{\mathrm{two}}}
 \newcommand{\cstar}{c_{\ast}}
 \newcommand{\lean}[1]{\texttt{#1}}
@@ -258,85 +263,89 @@
 \maketitle
 
 \begin{abstract}
-The limiting minimum fraction of monochromatic seven-sets in a red--blue
-colouring of a complete graph exceeds \(2.503450279\times10^{-8}\).
-We prove this in Lean~4, including the finite computations. The draft
-by jamesal1 reports \(2.231\times10^{-8}\) using eleven marked positions.
-We adapt its stationary sampling argument to deterministic colours
-and use ten. At a minimum over vertex weights, pair a random member
-of a monochromatic seven-clique with the first of three independent
-draws. This restores the ordinary edge law. Together the three draws
-represent a cubic completion cost. The first splits the clique into
-hits and misses. The other two reveal which members they hit together
-in each class. Five asymmetric clique inequalities price the completions.
-Pairing complementary degrees gives a uniform positive margin. A
-two-price proof gives \(2.490698938\times10^{-8}\). In either proof,
-deleting both within-class overlap families with the other weights
-fixed leaves a deficit no redistribution among markings of the same
-graph can repair.
+What fraction of the seven-vertex sets in a large complete graph must be
+monochromatic when its edges are coloured red and blue? A random colouring
+gives \(2^{-20}\), and better colourings exist. We prove that the limiting
+minimum exceeds \(2.503450279\times10^{-8}\), about \(25\) times below a
+construction reported by Pinho. The proof is in Lean~4, including the
+finite computations. Edges inside a monochromatic clique can follow a
+different law from ordinary edges, so counts in the two places do not compare
+directly. At a minimum over vertex weights,
+conditioning seven independent draws to form a monochromatic clique leaves
+each draw's distribution unchanged. Pairing one draw with a fresh outsider
+restores the ordinary edge law. The draft by jamesal1, which reports
+\(2.231\times10^{-8}\), uses this fact on eleven positions. We adapt its
+sampling argument to deterministic colours and use ten, because three
+outsiders can do two jobs. They represent a cubic cost for completing an
+edge. One also splits the clique into hits and misses, and the others show
+which members they hit together in each class. With the other weights fixed,
+no redistribution among markings of the same graph can repair the loss of
+the overlaps in both classes.
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
 
 How few monochromatic seven-cliques can a red--blue colouring have?
 With fair independent colours a seven-set succeeds with probability
-\(2\cdot2^{-21}=2^{-20}\), about one in a million. Pinho~\cite{upper}
-reports an upper bound of \(0.661372438711\cdot2^{-20}\), about
-\(25.2\) times our five-price lower bound.
+\(2\cdot2^{-21}=2^{-20}\), about one in a million.
+Erd\H{o}s~\cite{erdos} conjectured that no colouring does better in the
+limit, and Thomason~\cite{thomason} disproved this. A construction
+reported by Pinho~\cite{upper} brings the fraction down to about
+\(0.661\) of the random value. We prove that it cannot fall below
+\(2.503450279\times10^{-8}\) in the limit, which is still about \(25\)
+times below that construction.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption*{Lower bounds for the limiting minimum fraction \(c_7\), in units
+of \(10^{-8}\) (first four unrefereed). Section~\ref{sec:related} adds four.}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Source & What it is & Date of the version cited & Bound\\
+\midrule
+R\"ohrig~\cite{roe} & technical note and certificate & 7 December 2026 & \(0.169556\)\\
+Eriksson~\cite{eriksson} & manuscript and certificates & 11 December 2026 & \(0.47282007\)\\
+jamesal1~\cite{james} & draft and Lean sources & 17 December 2026 & \(2.231\)\\
+Shanahan~\cite{shanahan} & preprint & 23 December 2026 & \(2.25\)\\
+\midrule
+This paper & article and Lean proof & December 2026 & \(2.503450279\)\\
+\bottomrule
+\end{tabular}
+\end{table}
 
 For a colouring \(b\) of \(K_n\), \(n\ge7\), divide the number of
 monochromatic seven-sets by \(\binom n7\) to obtain \(m(b)\).
 Write \(m_n\) for its minimum and \(c_7=\lim_n m_n\).
+The limit exists by Proposition~\ref{prop:sandwich}.
 In seven independent uniform draws the probability of distinct
 labels is \(r_n=(n)_7/n^7\), with \((n)_7=n(n-1)\cdots(n-6)\).
 
 \begin{theorem}\label{thm:main}
-Put
-\[
- \LL=\frac{2503450279}{10^{17}},\qquad
- \LS=\frac{2490698938}{10^{17}} .
-\]
-For \(L=\LL\), and independently for \(L=\LS\), we have \(c_7>L\).
-For every colouring as above,
+Put \(L=2503450279/10^{17}\). We have \(c_7>L\). For every colouring as above,
 \[
         L< r_n m(b)+\frac{21}{n}
               \left(\frac{\lfloor(n+1)/2\rfloor}{n}\right)^5 .
 \]
 \end{theorem}
 
-In particular \(m(b)\ge L-21/n\). Counting only collisions compatible
-with a monochromatic clique reduces the leading collision loss by a
+In particular \(m(b)\ge L-21/n\). Give each vertex a loop in its less
+frequent colour. This, together with counting only collisions compatible
+with a monochromatic clique, reduces the leading collision loss by a
 factor of \(32\). Some loss is necessary. On seven vertices colour
 one star red and the other edges blue. The unique seven-set fails.
 
-\subsection{What can be read from a marked clique?}
+\subsection{What can be read from a marked clique?}\label{sec:idea}
 
 Start with a red edge \(st\). Five red neighbours common to \(s,t\)
-complete it if they form a red five-clique. But what if the edges
+complete it to a red seven-clique \(Q\) if they form a red five-clique.
+But what if the edges
 among the common neighbours are mostly blue? A blue seven-clique
 there already contributes to the count, with \(s,t\) left outside.
 Each of these two outsiders misses every member in the clique colour.
 The same pair of roots therefore yields two quite different ways to
-count a seven-clique.
-
-The difficulty is to compare counts made from an ordinary edge with
-counts made inside a clique. For example, split the labels into two
-equally weighted classes, colour within classes red and between classes
-blue, and give equal labels a red edge. Seven independent labels make
-a monochromatic clique exactly when they all lie in one class.
-Conditioning on this event leaves the first label uniform on the two
-classes. It makes the edge between the first two positions red with
-certainty. Replace the second position by an independent draw and the
-edge is red with probability \(1/2\) again.
-
-At a minimum over weights this last observation holds without any
-symmetry between vertices. The first variation makes the probability of
-a monochromatic clique through a specified label constant on the support.
-Thus a uniformly chosen member \(x\) of a monochromatic clique \(Q\)
-has its original label law. Pair it with a fresh draw \(y\). The actual
-colour of \(xy\) and all the neighbourhood statistics of that edge have
-their ordinary joint law. We use this fact to transfer information in
-both directions between the two experiments.
+count a seven-clique. Figure~\ref{fig:completion} shows both, and a mixed
+case in which just one root enters.
 
 \begin{figure}[htbp]
 \centering
@@ -372,91 +381,176 @@ changes colour, \(t\) enters instead and \(s\) hits no member.}
 \label{fig:completion}
 \end{figure}
 
-A second source of information is the order of exposure. Suppose
-\(y\) hits three members of \(Q\) in its colour. With \(Q,y\) fixed,
-the probability of hitting a random member is \(3/7\). With \(Q,x\)
-fixed and \(y\) still to be drawn, it is the degree of \(x\) in the
-clique colour. These are two valid predictions of the same bit.
-Each prediction may be multiplied by functions of the information
-available when it is made. Keeping those functions separate gives
-two families of terms of mean zero.
+The difficulty is to compare counts made from an ordinary edge with
+counts made inside a clique. For example, split the labels into two
+equally weighted classes, colour within classes red and between classes
+blue, and give equal labels a red edge. Seven independent labels make
+a monochromatic clique exactly when they all lie in one class.
+Conditioning on this event leaves the first label uniform on the two
+classes. It makes the edge between the first two positions red with
+certainty. Replace the second position by an independent draw and the
+edge is red with probability \(1/2\) again.
 
-\subsection{How the two comparisons fit together}
+At a minimum over weights this last observation holds without any
+symmetry between vertices. The first variation makes the probability of
+a monochromatic clique through a specified label constant on the support.
+Thus a uniformly chosen member \(x\) of a monochromatic clique \(Q\)
+has its original label law. Pair it with a fresh draw \(y\). The actual
+colour of \(xy\) and all the neighbourhood statistics of that edge have
+their ordinary joint law. We use this fact to transfer information in
+both directions between the two experiments. A cost defined in terms of
+an ordinary edge must then admit a second
+description after that edge has been extended to a clique. Triangles
+show what this requires.
 
-We give a price to a blue seven-clique relative to a red five-clique.
-The price should depend on the edge. Even with equal weights per
-completion, restricting both cliques to a set of mass \(a\) changes
-their relative weights by \(a^2\). Bounds at five fixed prices let us
-interpolate after seeing the edge. The alternative mixed neighbourhood
-in Figure~\ref{fig:completion} uses a symmetric six-clique inequality.
+\paragraph{A small case with triangles.}
+Let \(C_3\) be the probability that three independent draws form a
+monochromatic triangle. For an ordinary edge \(st\) let \(d\) be the degree
+of \(s\) and \(a\) the common neighbourhood mass, both in the colour of the
+edge. A third draw completes the triangle with probability \(a\). Weight
+this completion by \(d\), the probability that a further draw \(y\) hits
+\(s\). The mean of \(da\) is then the probability that \(s,t\) and the third
+draw form a monochromatic triangle in whose colour \(y\) hits \(s\). Read
+from the triangle, it is \(C_3\) times the probability that an outsider
+hits a marked member. The weight \(d^2\) needs two outsiders \(y,z\), since
+using the same hit twice would only return \(d\). In the two-class
+colouring above, \(C_3=1/4\) and \(d=1/2\), while \(a\) is \(1/2\) at a red
+edge and \(0\) at a blue one. Both readings give \(1/8\) for the weight
+\(d\) and \(1/16\) for \(d^2\).
 
-There is a constraint on how much this flexibility can buy. A cost
-defined in terms of an ordinary edge must admit a second description
-after that edge has been extended to a clique. We use three independent
-outsiders to represent a cubic cost exactly. The resulting finite
-comparison involves ten positions. Its most useful information concerns
-overlap. Two outsiders may have the same number of hits and yet see
-entirely different members. Centring their incidence vectors within
-the hit and miss classes of the third outsider detects that difference.
+Two outsiders also carry information that their hit counts miss. In a
+general model, fix a labelled monochromatic triangle for which a fresh
+outsider has positive probability of hitting exactly one member in the
+triangle colour. (In the two-class colouring above, an outsider hits
+none or all three.) Condition two independent outsiders separately on
+this event. The counts agree whether they hit the same member or
+different ones. To tell these cases apart, subtract \(1/3\) from every
+coordinate of the two incidence vectors. Their dot product is then
+\(2/3\) for a shared hit and \(-1/3\) otherwise. Write \(q_i\) for the
+conditional probability of hitting member \(i\). Since \(\sum_i q_i=1\),
+independence gives the mean
+\[
+ q_1^2+q_2^2+q_3^2-\tfrac13=\sum_{i=1}^3\big(q_i-\tfrac13\big)^2\ge0 .
+\]
+Overlap thus supplies a correction of known sign.
 
-Sections~\ref{sec:model} and~\ref{sec:prices} establish the sampling
-model, the prices and a restriction on all supported degrees.
-Section~\ref{sec:bridge} sets out the two comparisons and proves the
-main theorem from their certificates. Sections~\ref{sec:marked}
-and~\ref{sec:poly} justify the finite and polynomial checks.
-Section~\ref{sec:limits} tests the role of an intermediate price,
-separates stationarity from minimality and exhibits another use for
-the three outsiders. Section~\ref{sec:verification} locates the
-formal results and explains how to read the witnesses.
+\paragraph{From triangles to ten positions.}
+For seven-cliques the weight of a five-clique completion is a cubic
+polynomial in the statistics of the inside edge being completed. A product of three factors takes
+three independent outsiders, so \(y,z,w\) represent this cost exactly and
+the resulting finite comparison involves ten positions. Its most useful
+information concerns overlap. The outsider \(y\) splits the clique into
+the members it hits and the members it misses. The other two may have the
+same number of hits in each class and yet see entirely different members.
+Centring their incidence vectors within the hit and miss classes of \(y\)
+detects that difference, just as it did for the triangle.
 
-\subsection{Related work}
+\subsection{The shape of the proof}\label{sec:outline}
+
+Section~\ref{sec:model} reduces Theorem~\ref{thm:main} to a statement
+about a minimum over weights. Section~\ref{sec:prices} gives the two
+completions in a common neighbourhood relative weights, or prices, and
+bounds the mean cost of completing an ordinary edge from below. An
+upper bound comes from reading the same cost at a clique.
+If \(C\) is the probability that seven independent draws form a
+monochromatic clique, then
+\[
+ \text{price bound}\ \le\ \text{mean cost at an ordinary edge}
+ \ =\ C\cdot(\text{mean weight at a marked clique}).
+\]
+Section~\ref{sec:bridge} proves the equality and derives the theorem from
+two comparisons of the mean weight with ordinary edges. One is a finite
+inequality on ten positions (Section~\ref{sec:marked}), the other a set
+of polynomial inequalities (Section~\ref{sec:poly}, with proofs in
+Appendix~\ref{sec:tests}).
+Section~\ref{sec:limits} asks what limits the method, and
+Section~\ref{sec:verification} describes the Lean proof. The appendices
+hold the certificates. Appendix~\ref{sec:two} shows that a smaller
+certificate gives a slightly weaker bound.
+
+\subsection{Related work}\label{sec:related}
 
 \paragraph{Counts and constructions.}
 Thomason~\cite{thomason} disproved the clique conjecture of Erd\H{o}s~\cite{erdos}.
 \mbox{Conlon}~\cite{conlon} derived general lower bounds by coupling clique counts in neighbourhoods.
+Conlon's main bound is asymptotic in the clique size. The recurrence behind it
+(Theorem~4 in the arXiv version) gives about \(2.3\times10^{-16}\) at seven.
+Two published results together give more, but still a far smaller number than ours.
+Every colouring of \(K_{540}\) contains a monochromatic
+\(K_7\)~\cite[Table~Ia]{radziszowski}. So the monochromatic seven-sets meet
+every set of \(540\) vertices, and de Caen's bound for such
+families~\cite{decaen} gives \(c_7\ge1/\binom{539}{6}\), about
+\(3.0\times10^{-14}\). This combination is not ours and is not part of the
+Lean proof. It is recorded in entry 89d of a public
+\href{https://github.com/teorth/optimizationproblems/blob/4d32733ba08a705586ffdb36f1e308fc08c9a052/constants/89d.md}{catalogue of constants}
+(\nolinkurl{github.com/teorth/optimizationproblems}, revision \texttt{4d32733}).
 Parczyk, Pokutta, Spiegel and \mbox{Szab\'o}~\cite{ppss} combined construction searches with flag
 algebras. In units of \(2^{-20}\), Deza, Franek and Liu~\cite{dfl}
 bounded \(c_7\) above by \(0.6869\).
-On \href{https://github.com/factory-ahmet-demirbas/ramsey-multiplicity-k7-certificate/blob/96c3554b6814bbf17e08622dfa592dd310fefcc8/README.md}{Demirbas's 1024 blocks},
-Pinho~\cite{upper} refines \href{https://github.com/mvanhorn/beat-alphaevolve/blob/e7052491aefa78e4b4e4b5eeb1c416159ef4466a/c89d_k7_bent/README.md}{Van Horn's switching} with
-fractional edge densities. In these units his upper bound is \(0.661372438711\).
-Our five-price lower bound is \(0.02625057879752704\).
+On \href{https://github.com/factory-ahmet-demirbas/ramsey-multiplicity-k7-certificate/blob/96c3554b6814bbf17e08622dfa592dd310fefcc8/README.md}{Demirbas's 1024 blocks}~\cite{demirbas},
+Pinho~\cite{upper} refines \href{https://github.com/mvanhorn/beat-alphaevolve/blob/e7052491aefa78e4b4e4b5eeb1c416159ef4466a/c89d_k7_bent/README.md}{Van Horn's switching}~\cite{vanhorn} with
+fractional edge densities. In these units the resulting upper bound is \(0.661372438711\).
+Our lower bound is \(0.02625057879752704\).
 
 \paragraph{Reported lower bounds.}
-In units of \(10^{-9}\), R\"ohrig~\cite{roe} reports \(1.69556\)
-and Eriksson~\cite{eriksson} gives \(4.7282007\) without a separate
-six-clique input. \href{https://github.com/d3lefts/d3lefts/blob/5af85ce04219e68f5b7cadf3f8e3546dce21c153/research/optimization-constants/2026-12-17/replays-h/89d.zip}{Wright} couples the two neighbourhoods
-through degree variance to reach \(5.3040773849\).
-\href{https://github.com/theslyprofessor/opt-certs-2026-12/blob/059163751e408b5b9ebebb0ce750ddda023480d0/C_89d_v2/README.md}{Tiruviluamala} gives a cascade yielding \(7.51672\).
-With Eriksson's five-versus-seven bound and Pinho's six-clique input,
-\href{https://github.com/mnn31/ramsey-89d/blob/79f84d893f19ebfec903f0aed656887a71e682e2/README.md}{Gupta} reports \(7.7755207\) from a finer partition.
-\href{https://github.com/Foundation-0/math0/blob/ebc6ae8b710acc1f0665a167e711ea7d4c4781bb/studies/extremal-optimization-records-wave2/README.md}{Arifuddin} (Foundation-0) reweights mixed
-neighbourhoods to reach \(10.336\). We cite these
-unrefereed reports for comparison only.
+We cite the external lower bounds, including the one just given for scale, for comparison only. R\"ohrig~\cite{roe}
+uses order-eight hosts and a two-colour recursion, and
+Eriksson~\cite{eriksson} no separate six-clique input. Four further
+reports lie between Eriksson's bound and that of jamesal1. In units of
+\(10^{-8}\),
+\href{https://github.com/d3lefts/d3lefts/blob/5af85ce04219e68f5b7cadf3f8e3546dce21c153/research/optimization-constants/2026-12-17/replays-h/89d.zip}{Wright}~\cite{wright}
+obtains \(0.53040773849\) from two neighbourhoods coupled through degree
+variance,
+\href{https://github.com/theslyprofessor/opt-certs-2026-12/blob/059163751e408b5b9ebebb0ce750ddda023480d0/C_89d_v2/README.md}{Tiruviluamala}~\cite{tiruviluamala}
+\(0.751672\) from a cascade,
+\href{https://github.com/mnn31/ramsey-89d/blob/79f84d893f19ebfec903f0aed656887a71e682e2/README.md}{Gupta}~\cite{gupta}
+\(0.7776056951\) from Tiruviluamala's cascade, with Pinho's six-clique
+bound and a finer partition, and
+\href{https://github.com/Foundation-0/math0/blob/ebc6ae8b710acc1f0665a167e711ea7d4c4781bb/studies/extremal-optimization-records-wave2/README.md}{Arifuddin}~\cite{arifuddin}
+(Foundation-0) \(1.0336\) from reweighted mixed neighbourhoods. With
+Eriksson's five-versus-seven bound as input instead of Tiruviluamala's,
+Gupta obtains \(0.77755207\).
+All six reports in this paragraph are unrefereed.
 
 \paragraph{Conditional squares.}
 In Razborov's flag products~\cite{razborov}, independent extensions
 give a square conditional on their common roots. Our searches draw
 on Eriksson's seven-vertex factors and cascade~\cite{eriksson} and
-Pinho's order-eight data~\cite{pinho}. We verify his six-clique
-bound and all five asymmetric bounds directly.
+Pinho's order-eight data~\cite{pinho}. We verify Pinho's six-clique
+bound \(0.000033123924116\) and all five asymmetric bounds directly.
 
-\paragraph{The closest comparison.}
-The draft by jamesal1~\cite{james} reports \(2.231\times10^{-8}\).
-It already uses stationary weights, a triangular transition,
-centred whole-clique products, simultaneous within-part information
-and a change of root. It allows stochastic edge trials given the labels.
-Our sampling theorem uses deterministic entries. We adapt parts of
-its Lean development, including the sampling and orbit arguments.
+\paragraph{Other arguments from stationary weights.}
+The two largest bounds by other authors in the table also come from
+minimizing over the vertex weights, so that the rooted monochromatic
+seven-clique probability is constant on the support. The draft by
+jamesal1~\cite{james} already uses stationary weights, a triangular
+transition, centred whole-clique products, simultaneous within-part
+information and a change of root. It allows stochastic edge trials given
+the labels. Our sampling theorem uses deterministic entries. We adapt parts
+of its Lean development, including the sampling and orbit arguments.
 
-We move the asymmetric tests from order seven to eight.
-R\"ohrig~\cite{roe} already used order-eight hosts, split multiplicities
-and two-colour recursion. Here prices reach \(16\). Three outsiders
-suffice for the cubic cost, two conditional null families and the
-hit and miss overlaps. Both certificates test complementary degrees
-together, with separately chosen coefficients.
+In a preprint dated 23 December 2026, Shanahan~\cite{shanahan} obtains
+\(c_7\ge2.25\times10^{-8}\). Our lower bound is about \(11.3\%\) higher.
+Shanahan counts partial incidences with a clique, reweights mixed
+neighbourhoods by codegree and exchanges the two ends of an edge.
+This reduces the final comparison to an inequality in two real variables.
+
+\paragraph{What changes here.}
+Relative to the draft by jamesal1, we move the asymmetric tests from order
+seven to eight. R\"ohrig~\cite{roe} already used order-eight hosts, split
+multiplicities and two-colour recursion. Here prices reach \(16\). Three
+outsiders suffice for the cubic cost, two conditional null families and the
+hit and miss overlaps. The draft fixes two outsiders to obtain its
+within-part information and compares two more. Here one outsider fixes the
+hit and miss classes, and the other two are compared within them. We
+test complementary degrees together.
 
 \section{Independent positions and stationary weights}\label{sec:model}
+
+This section replaces a colouring of \(K_n\) by seven independent draws
+and shows that it is enough to exclude one kind of weight law, a
+stationary one. Stationarity is what lets a member of a clique stand for
+an ordinary vertex in all that follows.
 
 A model consists of a finite label set \(V\), a probability vector \(p\)
 on it, and a symmetric colouring \(b:V\times V\to\{\red,\blue\}\).
@@ -513,7 +607,7 @@ Sum over \(21\) pairs.
 To retain a strict bound at the infimum we will need a uniform margin.
 
 \begin{theorem}\label{thm:iid}
-For any finite model, allowing zero weights, \(C(p)>\LL\) and independently \(C(p)>\LS\).
+For any finite model, allowing zero weights, \(C(p)>L\).
 \end{theorem}
 
 Fix the labels and colours. The degree-seven polynomial \(C\) attains
@@ -527,27 +621,38 @@ is \(7(C_s-C_t)\), which must vanish. Since \(\sum_s p_s C_s=C\), we have
              C_s=C\qquad\text{whenever }p_s>0 .
 \end{equation}
 Call such a law stationary. Every model has \(C>0\), since all labels
-may equal the same supported label. Conditional on a monochromatic
-seven-clique, the first label has probability \(p_s C_s/C=p_s\).
+may equal the same supported label. Under~\eqref{eq:stat}, conditional
+on a monochromatic seven-clique, the first label is \(s\) with
+probability \(p_s C_s/C=p_s\).
 The same holds for a uniformly selected member. No assertion of
 independence between two members is needed.
 
-Fix either certificate for the rest of the proof and put
+To keep the constants readable we measure clique probabilities in units
+of \(10^{-8}\). For the rest of the proof put
 \[
  U=10^8,\qquad
- \cstar=U L\in\{2.503450279,\,2.490698938\},
+ \cstar=U L=2.503450279 .
 \]
-where \(L\) is its claimed lower bound. All terminating decimals used
+All terminating decimals used
 in inequalities are exact. It suffices to exclude a stationary law with
 \(UC\le\cstar\). Indeed, a violation of Theorem~\ref{thm:iid} would
 persist at the minimum for the same colouring.
 
 \section{Pricing completions}\label{sec:prices}
 
-Suppose in a neighbourhood we need to count red five-cliques and blue
-seven-cliques with weights \(X,Y\ge0\). A single bound for
-\(R_5+B_7\) would pay only in proportion to the smaller weight.
-To take account of their ratio we use the following data. Red can
+This section bounds from below the cost of completing an ordinary edge.
+That is the first inequality displayed in Section~\ref{sec:outline}.
+
+For a red edge, Figure~\ref{fig:completion} shows two completions inside
+the common neighbourhood, a red five-clique and a blue seven-clique. To
+use both we give the blue seven-clique a \emph{price}, its weight relative
+to the red five-clique. The price should depend on the edge. Even with
+equal weights per completion, restricting both cliques to a common
+neighbourhood of mass \(a\) changes their relative weights by \(a^2\),
+since one has two more members than the other. We therefore prove bounds
+at five fixed prices and interpolate after seeing the edge. In the mixed
+neighbourhood both completions are six-cliques, and a symmetric six-clique
+inequality covers them. Red can
 stand for either colour throughout this section.
 
 \begin{lemma}[Order-eight inequalities]\label{lem:prices}
@@ -556,115 +661,29 @@ Every finite model satisfies
  U(R_6+B_6)\ge D=3312.3924116,\qquad
  U(R_5+q B_7)\ge b_q
 \]
-for each \((q,b_q)\) in Table~\ref{tab:prices}.
+for each of the five pairs
+\[
+\begin{array}{c@{\qquad}rrrrr}
+ q & 2.113 & 3.503 & 6 & 10 & 16\\
+ b_q & 3874.99 & 6119.99 & 9569.99 & 13479.99 & 16199.99\rlap{ .}
+\end{array}
+\]
 \end{lemma}
 
-\begin{table}[htbp]
-\centering
-\caption{The five prices and the numbers of factor rows in their
-order-eight checks. The smaller certificate uses the two indicated
-prices and the same six-clique bound.}
-\label{tab:prices}
-\begin{tabular}{@{}lrrrrr@{}}
-\toprule
-Price \(q\) & \(2.113\) & \(3.503\) & \(6\) & \(10\) & \(16\)\\
-\midrule
-Bound \(b_q\) & \(3874.99\) & \(6119.99\) & \(9569.99\) & \(13479.99\) & \(16199.99\)\\
-Factor rows & 639 & 639 & 355 & 355 & 355\\
-Two-price choice & yes & & yes & & \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{proof}
-We give the finite test and its justification. For an eight-position
-red--blue graph \(G\) let \(r_k(G)\) and \(b_k(G)\) be the red and blue
-\(k\)-clique counts divided by \(\binom8k\). Here the subscript on
-\(b_k(G)\) denotes clique size. The raw objectives are
-\(r_5(G)+q b_7(G)\) and \(r_6(G)+b_6(G)\). Their expectations on
-eight independent positions are the unscaled left sides of the lemma.
-
-\paragraph{A row of a certificate.}
-Choose \(t\in\{2,4,6\}\) ordered roots and two disjoint tails of
-\(m=(8-t)/2\) positions each. A block specifies a colouring of the
-roots. A flag records the graph on the roots and one tail up to
-permuting that tail. A row gives a rational-valued function \(f\) on this
-finite set of flags, extended by zero on a mismatching root graph.
-If \(A,B\) are the two flags, the correction is \(f(A)f(B)\).
-Edges between tails play no part. See the signed rows in \lean{BaseData} and \lean{NextData}. Conditional on the root
-labels the flags are independent with the same law, so
-\[
-       \E[f(A)f(B)\mid\text{roots}]
-       =\E[f(A)\mid\text{roots}]^2\ge0 .
-\]
-A label can occur on both tails because it is the positions that
-are independent. For example, with a uniform law on two labels the
-first draws on the two tails agree with probability \(1/2\).
-
-\paragraph{The pointwise test.}
-Let \(J(G)\) sum these products over the rows, with a fixed ordering
-of the positions, and let \(\overline J(G)\) average over all \(8!\)
-orders. For the six-clique test include the same correction on the
-colour complement. The rows for each objective are separate.
-The finite inequalities verified for every \(G\) are
-\begin{equation}\label{eq:host}
- \begin{aligned}
- r_5(G)+q b_7(G)-\overline J_q(G)&\ge b_q/U,\\
- r_6(G)+b_6(G)-\overline J_6^{\,\mathrm{sym}}(G)&\ge D/U .
- \end{aligned}
-\end{equation}
-The two subscripts \(6\) are distinguished by the superscript on
-the symmetric test. To reproduce the calculation, form each column
-dot product of the integer factor rows. Divide by \(10^{22}\)
-for prices and \(10^{24}\) for the symmetric test, then average
-and subtract as in~\eqref{eq:host}. The latter
-test uses 208 rows in 68 blocks. Each price uses the same 166 root
-blocks and 13,024 flag columns. Thus one can identify the two columns
-once per split and apply several different dot products.
-
-\paragraph{Coverage.}
-Starting with one vertex, extend each representative by a vertex with
-every possible red neighbourhood. A proposed image in the next list
-comes with a permutation. Checking bijectivity and all edge colours
-proves coverage by induction, since deleting a vertex and then
-relabelling transports its whole neighbourhood. At order eight there
-are 12,346 entries. A second checked permutation sends each entry to a
-member of a list of 6,178 representatives or its colour complement.
-Both orientations of every pair are checked for the asymmetric
-objectives. The symmetric objective is invariant under interchange of
-colours. This covers all \(2^{28}\) labelled graphs without an
-assumption that any list is irredundant.
-
-\paragraph{Counting the orders.}
-One can do the average by choosing an unordered root set, then an
-unordered bipartition of its complement into equal tails. The numbers
-of choices at \(t=2,4,6\) are respectively
-\[
-     \binom82\binom63/2=280,\qquad
-     \binom84\binom42/2=210,\qquad
-     \binom86\binom21/2=28 .
-\]
-For each of these 518 splits sum over compatible orderings of the
-roots. Each such ordering accounts for \(2(m!)^2\) permutations,
-since the product is symmetric and each flag ignores the order of
-its tail. Thus the three multiplicities are \(72,8,2\). For example
-at \(t=4\) the total is \(210\cdot24\cdot8=8!\). Even orderings
-selecting the same columns count separately.
-
-The check uses the same column map on the two extensions of fixed
-roots. Each selected row therefore still gives a conditional square.
-To check invariance it suffices to transport these selections under
-the seven adjacent transpositions. The test checks the maps of edges,
-the column identities and inverse bijections of the selections,
-including repetitions. Composing gives invariance under every
-permutation, so testing the representatives suffices. Finally each
-proposed Gram entry is checked against the integer factors. Taking
-expectations in~\eqref{eq:host} proves the lemma.
-\end{proof}
+The proof is a finite check on graphs with eight vertices, given in
+Appendix~\ref{sec:eight}. From each clique count we subtract a sum of
+products of two evaluations of one function on independent, identically
+distributed extensions of common roots. Such a product has nonnegative
+mean. So it is enough that the corrected count is at least the claimed
+bound on every red--blue graph with eight vertices.
 
 \subsection{Interpolation, including a zero cost}
 
-Prepend \((0,0)\) to the chosen price points, join successive points by
+Suppose in a neighbourhood we need to count red five-cliques and blue
+seven-cliques with weights \(X,Y\ge0\). A single bound for
+\(R_5+B_7\) would pay only in proportion to the smaller weight.
+To take account of their ratio,
+prepend \((0,0)\) to the price points \((q,b_q)\), join successive points by
 straight segments, and continue horizontally to the right. Denote by
 \(\mathcal L\) the list of affine functions \(s+tq\) on these segments,
 each extended to the whole line. For nonnegative \(X,Y\) set
@@ -672,25 +691,23 @@ each extended to the whole line. For nonnegative \(X,Y\) set
    M(X,Y)=\min_{(s,t)\in\mathcal L}(sX+tY).
 \end{equation}
 All intercepts and slopes are nonnegative, as seen directly from
-Table~\ref{tab:prices}. For \(X>0\), interpolate the inequalities of
+the five pairs. For \(X>0\), interpolate the inequalities of
 Lemma~\ref{lem:prices} at \(q=Y/X\) and multiply by \(X\). The origin
 uses \(R_5\ge0\) and the horizontal extension uses \(B_7\ge0\).
 We obtain
 \begin{equation}\label{eq:market}
  U(XR_5+YB_7)\ge M(X,Y).
 \end{equation}
-For \(X=0\) the horizontal piece makes the minimum zero. In fact it
+For \(X=0\) the minimum is zero, since the last segment is horizontal and
+so its slope is zero. In fact it
 suffices that one piece pays a valid lower bound at each pair of
 weights, since our final test checks every piece.
 
-For example, at \(Y=4X\) the five-price interpolation uses the points
+For example, at \(Y=4X\) the interpolation uses the points
 at \(3.503\) and \(6\). It gives the coefficient of \(X\)
 \[
         6119.99+\frac{4-3.503}{6-3.503}(9569.99-6119.99).
 \]
-The two-price interpolation starts its chord farther to the left,
-at \(2.113\). This distinction will matter even when the two endpoints
-of an edge have the same degree.
 
 \subsection{Degrees at a hypothetical minimum}
 
@@ -706,49 +723,19 @@ either colour satisfying
                           17/64<d<47/64 .
 \]
 \end{lemma}
-\begin{proof}
-Fix a root of red degree \(z\) and write \(\mu_R,\mu_B\) for the
-restrictions of \(p\) to its two neighbourhoods. Their masses are
-\(z,1-z\). Consider
-\begin{equation}\label{eq:outsider}
- zR_5(\mu_R)+B_7(\mu_R)+R_6(\mu_B)+(1-z)B_6(\mu_B).
-\end{equation}
-Its average over the root is at most \(R_6+B_7\). For a red
-six-clique, the first term counts a fresh outsider hitting a specified
-member in red, while the third counts an outsider missing every member
-in red. These events are disjoint. For a blue seven-clique the last
-term counts a blue hit on a specified member and the second counts
-no blue hit. The distinguished positions can be exchanged because
-all draws are independent with the same law.
 
-By Lemma~\ref{lem:prices}, \(U(R_5+B_7)\ge3874.99/2.113\ge1740\)
-and \(U(R_6+B_6)\ge3312\). Apply the first bound inside \(\mu_R\)
-and the second inside \(\mu_B\). Replacing sixth powers of their
-masses by seventh powers only weakens the lower bound. Thus
-\(U\) times~\eqref{eq:outsider} is at least
-\[
-       1740 z^7+3312(1-z)^7\ge36 .
-\]
-For the last step, the tangent at \(z=527/1000\) exceeds \(36\) at
-both ends of \([0,1]\), and the function is convex. Averaging gives
-the first assertion.
-
-Now fix a supported root \(s\) with red degree \(d>0\) and use the
-first assertion on its normalized red neighbourhood. Multiplication
-by \(d^7\) gives
-\begin{equation}\label{eq:degree}
- 36d^7\le U\{dR_6(\mu_R)+B_7(\mu_R)\}\le 2dUC.
-\end{equation}
-Indeed a red six-clique extends through \(s\), so
-\(R_6(\mu_R)\le C_s=C\). In the blue term retain only the restriction
-that its first label \(v\) lies in the red neighbourhood. Its
-contribution is at most \(\sum_v\mu_R(v)C_v=dC\)
-by~\eqref{eq:stat}. Since \(36(47/64)^6>2\cdot2.51\), this proves
-the upper bound. A zero degree already satisfies it. Apply the same
-argument to the other colour to obtain the strict lower bound.
-\end{proof}
+The first assertion follows from Lemma~\ref{lem:prices} by asking how a
+random root meets a red six-clique or a blue seven-clique. Applied inside
+the red neighbourhood of a label of red degree \(d\), it gives
+\(36d^7\le2dUC\) at a stationary law, which fails when \(d\) is too
+large. Appendix~\ref{sec:degproof} has the details.
 
 \section{From an ordinary edge to a marked clique}\label{sec:bridge}
+
+This section proves that the cost just bounded, averaged over ordinary
+edges, equals \(C\) times a mean taken at a marked clique. It then
+derives Theorems~\ref{thm:main} and~\ref{thm:iid} from two comparisons
+of that mean with ordinary edges.
 
 Start with an arbitrary finite model.
 There are two expectations. The ordinary expectation \(\E\) uses an
@@ -796,7 +783,7 @@ and an affine function
 \[
                  \beta(d,a)=\beta_0+(\beta_1-\beta_0)a+\beta_2 d .
 \]
-The coefficients differ between the two certificates. The sign
+The sign
 checks in Section~\ref{sec:poly} give
 \begin{equation}\label{eq:signs}
  g(d,h),\ P(d,h),\ \beta(d,a)\ \ge0
@@ -811,15 +798,17 @@ Define the cost
         +P(X)E_5(\mu_a)+\beta(d,a)\overline E_7(\mu_a).
 \end{equation}
 Here and below \(g(X)=g(d,h)\), and likewise for other polynomials.
-The local bound for this cost is
+For pairs in the domain of~\eqref{eq:signs}, the local bound for this cost is
 \begin{equation}\label{eq:local}
   UF\ \ge\ \floorR(d,a)
   :=D h^6g(X)+a^5 M\big(P(X),a^2\beta(d,a)\big)\ \ge0 .
 \end{equation}
-Indeed, normalize the two sublaws, apply Lemma~\ref{lem:prices}
-and~\eqref{eq:market}, and restore the powers of their masses.
+Normalize each sublaw of positive mass, apply Lemma~\ref{lem:prices}
+to the mixed neighbourhood and~\eqref{eq:market} to the common one,
+and restore the powers of the masses.
 Factoring out \(a^5\) from the last two terms leaves exactly \(a^2\)
-on the second cost. Formula~\eqref{eq:local} also holds for zero masses.
+on the second cost. In the same domain, a neighbourhood of zero
+mass contributes zero to both \(F\) and \(\floorR(d,a)\).
 
 To get an upper bound on \(\E F\), we need to recognize each term
 of~\eqref{eq:cost} inside the marked experiment. Let \(T\) be the
@@ -892,16 +881,26 @@ There is no additional choice of a seven-set to count.
 
 \subsection{Two exposure orders and a transition}
 
-To compare \(H\) with the ordinary pair statistics, expose \(Q,x,y\).
-For a fresh position \(v\) encode two bits by
+A second source of information is the order of exposure. Suppose, for
+example, that \(y\) hits three members of \(Q\) in the colour of \(Q\).
+With \(Q,y\) fixed, the probability of hitting a random member is then \(3/7\).
+With \(Q,x\) fixed and \(y\) still to be drawn, it is instead the degree
+of \(x\) in the clique colour. These are two valid predictions of the same
+bit, and each may be multiplied by functions of the information
+available when it is made. Keeping those functions separate therefore gives
+two families of terms of mean zero.
+
+To compare \(H\) with the ordinary pair statistics, expose \(Q,x,y\),
+and for a fresh position \(v\) encode two bits by
 \[
        A_v=e_{xv}+2e_{yv},\qquad
        u_r=\Prob(A_v=r\mid Q,x,y),\quad 0\le r\le3 .
 \]
 This four-outcome law determines the
-degrees in \(T\), namely \(z_x=u_1+u_3,\ z_y=u_2+u_3\). The actual
-edge colour determines which entries count towards the common mass,
-giving
+degrees in \(T\), namely \(z_x=u_1+u_3,\ z_y=u_2+u_3\), while the actual
+edge colour determines which entries count towards the common mass.
+Together they give
+\raisetarget{8.5pt}%
 \begin{equation}\label{eq:recover}
  (d,e,a)=
  \begin{cases}
@@ -909,11 +908,24 @@ giving
   (1-z_x,1-z_y,u_0),&i=0 .
  \end{cases}
 \end{equation}
-Given the exposure, \(A_z,A_w\) are independent copies. Choose a matrix
+Given the exposure, \(A_z,A_w\) are independent copies. Now choose a matrix
 \(T_{ji}\) of size four for each feasible \(j,i\). The random variable
-\(T_{ji}(A_z,A_w)\) can be read from the ten-position graph. Its
+\(T_{ji}(A_z,A_w)\) can be read from the ten-position graph, while its
 conditional mean \(u^\mathsf{T} T_{ji}u\) uses only the four
-probabilities. This is the transition between our two checks.
+probabilities. It is therefore the transition between our two checks.
+
+The terms of mean zero come from reversing the pair and from the two
+exposure orders. We call them \(N_0,N_1,N_2\), and write \(\Delta\) for the
+gap in the first identity of Lemma~\ref{lem:gap}. For the means to vanish we
+need only the following. The first part of \(N_0\) changes sign when the pair
+is reversed. The factor of \(\Delta\) in \(N_0\) depends on \(x\) alone and
+does not notice the colour, so it is a function of \(d\) that is unchanged
+under \(d\mapsto1-d\). In \(N_1\) any function of \(z_x\) is allowed, because
+\(z_x\) is known before \(y\) is drawn, and in \(N_2\) any function of \(j\)
+and \(z_y\) is allowed. Within that freedom we take polynomials of low degree,
+so that~\eqref{eq:G} has degree at most four in \(u\) and the test of
+Section~\ref{sec:poly} applies. The exact shapes are a choice that was
+enough, and we do not claim that they are needed.
 
 For constants \(\alpha_0,\ldots,\alpha_3,\lambda\), a univariate
 cubic \(f\) and polynomials \(f_j\), define
@@ -948,13 +960,23 @@ the seven choices of \(x\) give \(i=1\), proving the cancellation.
 
 \subsection{The comparison that suffices}
 
+By Lemma~\ref{lem:cost} the mean weight at a marked clique has two
+contributions, \(\markE H\) from the common neighbourhood and
+\(\markE B_g\) from the mixed neighbourhood. The finite comparison bounds
+the first by the mean transition, with a fixed margin \(\sigma\) to spare,
+and the polynomial comparison bounds the second plus the mean transition by an
+average over ordinary edges. When we add the two, the transition cancels.
+
 Introduce two quartics \(M_0,M_1\), put \(W(X)=M_0(X)+M_1(X)\),
-and choose constants \(\sigma,\nu\). The remaining inequalities needed
-from the certificate are as follows.
+and let \(\sigma,\nu\) be constants. From here on the coefficients of
+\(g,P,\beta,N_0,N_1,N_2,M_0,M_1\), the matrices \(T_{ji}\), the products
+chosen in Section~\ref{sec:marked} and the constants \(\sigma,\nu\) have the
+rational values of the certificate, which Section~\ref{sec:verification}
+locates. With these values, the remaining inequalities that we need are as
+follows.
 
 \begin{proposition}[Marked comparison]\label{prop:marked}
-For any stationary law, the matrices and weights of the v1.0.0
-companion described in Section~\ref{sec:verification} give
+For every stationary law,
 \begin{equation}\label{eq:marked}
                  \markE[T_{ji}(A_z,A_w)-H]\ge \sigma .
 \end{equation}
@@ -979,7 +1001,7 @@ For \(17/64\le d\le1/2,\ 0\le a\le d,\ 0\le a'\le1-d\),
 \end{equation}
 \end{proposition}
 
-We prove the propositions in the next two sections. First we show
+We prove the propositions in the next two sections, but first we show
 how the transition and the degree weights make them fit together.
 
 \begin{proof}[Proof of Theorems~\ref{thm:main} and~\ref{thm:iid}]
@@ -987,7 +1009,8 @@ Suppose a stationary law satisfies \(UC\le\cstar\).
 By Lemma~\ref{lem:degree}, the distribution in the marked experiment
 is in the stated domain with probability one. Average~\eqref{eq:G}.
 The mean of the matrix term equals the mean of the transition
-in~\eqref{eq:marked}. Subtract it, use Lemma~\ref{lem:null}, and
+in~\eqref{eq:marked}. Bound this mean from below by
+\(\markE H+\sigma\) using~\eqref{eq:marked}, use Lemma~\ref{lem:null}, and
 replace \(Y\) by \(X\) in the mean of \(M_1\) by reversal. This gives
 \[
        \markE[B_g+H]\le \E W(X)-\sigma .
@@ -1031,6 +1054,9 @@ checks are independent of the target, so the same argument gives
 
 \section{The finite marked comparison}\label{sec:marked}
 
+This section proves Proposition~\ref{prop:marked}, the finite half of the
+comparison. It says that the transition pays on
+average for the cost \(H\) read in the common neighbourhood.
 The transition on the left of~\eqref{eq:marked} is sampled on the
 same outsiders as \(H\). It would be too restrictive to demand the
 inequality on each marked configuration. We use conditional squares
@@ -1064,43 +1090,10 @@ We also use \(A=Z_y\) and \(A=Q\setminus Z_y\), so a common hit in
 one class need not receive the same weight as a common hit in the
 other class.
 
-Let \(K\) be the sum of the chosen products. Here is the full range
-of reports used to index their rows. For \(v=z,w\) define
-\[
- k_v=|Z_v|,\qquad a_v=|Z_y\cap Z_v|,\qquad
- I(v)=2\big[(8-j)a_v+k_v-a_v\big]+e_{yv}.
-\]
-For fixed \(j\) the index \(I(v)\) records the number of hits
-in each class and the bit to \(y\), since \(0\le k_v-a_v\le7-j\).
-A row assigns a rational number to each possible index.
-
-\begin{table}[htbp]
-\centering
-\caption{Products in the marked correction \(K\). Each row vector
-\(f\) contributes the product of its two entries times the displayed
-multiplier. A separate list of vectors is used for each stratum.}
-\label{tab:overlap}
-\begin{tabular}{@{}lll@{}}
-\toprule
-Row selected by & Entry for \(v\) indexed by & Multiplier\\
-\midrule
-Whole clique & \(k_v\) & \(1\) or \(D_Q\)\\
-Hit count \(j\) & \(2k_v+e_{yv}\) & \(1\)\\
-Hit count \(j\) & \(I(v)\) & \(1\)\\
-Hit count \(j\) & \(I(v)\) & \(D_{Z_y}\)\\
-Hit count \(j\) & \(I(v)\) & \(D_{Q\setminus Z_y}\)\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-There is one more correction, a scalar \(\delta(x,y,z,w)\) determined
-by the six edge bits in the clique colour. The table for \(\delta\) has two checked
-properties. Complementing all six bits preserves its value, and the
-four cyclic rotations of the arguments have sum zero. Complement
-invariance lets us evaluate \(\delta\) in a fixed colour, even though
-\(T\) was selected by the clique. Under stationarity~\eqref{eq:stat} the four labels
-\(x,y,z,w\) then have the ordinary independent law. Rotation proves
-\(\markE\delta=0\). With two clique members independence could fail.
+Let \(K\) be the sum of the chosen products. There is one more
+correction, a scalar \(\delta(x,y,z,w)\) determined by the six edge bits
+in the clique colour, with \(\markE\delta=0\) under stationarity.
+Appendix~\ref{sec:index} lists the products and proves this identity.
 
 \subsection{A finite test with transfers between marks}
 
@@ -1131,9 +1124,8 @@ members. Thus the required unnormalized sum is
 \(H\) retains the order of its two members. The three outsiders
 remain ordered as well.
 
-The computation checks the distinct row multisets and their integer
-multiplicities, whose sum before adding the three outside bits is
-\(8^7\). It also checks a permutation \(\pi\) of the contexts. For
+The same ten-position graph can appear in several contexts. The
+certificate contains a permutation \(\pi\) of the contexts. For
 each \(u\) a bijection of the ten positions identifies all the edges
 of \(u\) and \(\pi u\). This bijection may change the marked
 seven-set. It preserves the entire labelled graph event up to
@@ -1154,7 +1146,7 @@ between these contexts must therefore use the scores with weights
 the second set of patterns at only a third of its relative weight.
 
 \begin{proof}[Proof of Proposition~\ref{prop:marked}]
-The potential \(V_u\) in each certificate satisfies
+The potential \(V_u\) in the certificate satisfies
 \begin{equation}\label{eq:flow}
                    V_{\pi u}-V_u\le\omega_u S_u .
 \end{equation}
@@ -1173,6 +1165,507 @@ factor. Now \(\markE K\ge0\) and \(\markE\delta=0\) give
 \eqref{eq:marked}.
 \end{proof}
 
+\section{The polynomial comparison}\label{sec:poly}
+
+This section explains Proposition~\ref{prop:continuous}, the polynomial
+half of the comparison. Inequality~\eqref{eq:G}
+trades the transition for functions of an ordinary edge and terms of mean
+zero, and \eqref{eq:pair} says that the price bound then wins at every vertex.
+Two features make this continuous part of the proof tractable.
+In~\eqref{eq:G} there are four probabilities with two restricted
+marginals. In~\eqref{eq:pair} the two common masses vary separately,
+but the two degrees are determined by one parameter.
+Appendix~\ref{sec:tests} gives the subdivisions and the proof.
+
+\paragraph{A simplex with restricted marginals.}
+Call the right side of~\eqref{eq:G} minus its left side \(G_{ji}(u)\).
+It is a polynomial of degree at most four in \(u\). We need its sign only
+where Lemma~\ref{lem:degree} holds at \emph{both} labels \(x,y\). Once
+\(z_x,z_y\) are given, one probability \(u_3\) remains free, between
+\(\max(0,z_x+z_y-1)\) and \(\min(z_x,z_y)\). Each endpoint changes formula
+on one diagonal of the square of degrees. On each of the four resulting
+triangles both are affine, and the region above a triangle divides into
+three tetrahedra. So \(G_{ji}\) has to be tested on twelve tetrahedra.
+
+\paragraph{The coefficient test.}
+On a tetrahedron write \(G_{ji}\) as a homogeneous quartic in barycentric
+coordinates. Nonnegative coefficients imply nonnegativity everywhere on the
+tetrahedron. A negative mixed coefficient may be inconclusive.
+For example \((x-y)^2\) has a negative \(xy\) coefficient, but on
+the half with \(x\ge y\) the substitution \(x=u+v/2,\ y=v/2\)
+leaves \(u^2\). This is exactly bisection of the edge between the
+\(x\) and \(y\) vertices, with the other coordinates unchanged.
+The other child interchanges \(x,y\). We bisect until every piece passes.
+
+\paragraph{Both colours at a vertex.}
+Inequality~\eqref{eq:pair} asks only that the sum over the two colours at a
+vertex be positive, with their probabilities \(d,1-d\) as weights. The two
+sides may have different common masses \(a,a'\) and use different segments
+of the price interpolation. We avoid testing the combinations. Cut the range
+of \(d\) into intervals. On each one, after a common positive scaling, the
+certificate names a single polynomial in \(d\) that bounds one colour from
+below for every \(a\) and every segment. One minus that polynomial bounds the
+other colour from below for every \(a'\) and every segment. The two lower
+bounds add to one, whatever the masses and segments are.
+
+\section{What limits the comparison?}\label{sec:limits}
+
+Could the same weights prove more? This section shows where they stop, and
+then describes two sources of information that the proof does not use, one
+in the minimum and one in the three outsiders.
+
+With the weights held fixed, each half of the comparison meets an
+obstruction. In the finite
+half the overlap terms cannot then be dropped. Delete the products
+within the hit and miss classes of \(y\) and keep everything else. Over one complete
+isomorphism class of twelve contexts the sum of the weighted scores
+\(\omega_uS_u\) then falls from about \(0.00017\) to about \(-1.54\), and no
+choice of potential or transfer can change that sum. In the polynomial half
+the fixed prices leave almost no room at equal degrees. At \(d=1/2\) and
+\(a=a'=1/4\) the left side of~\eqref{eq:pair} is about \(0.0004\). It would
+vanish if the target \(\cstar\) rose to about \(2.50389\) with the weights
+held fixed. Removing just the price \(3.503\) makes it negative, below
+\(-0.0018\). At unequal degrees the same five-price weights give a tighter
+necessary ceiling near \(2.50345030\). Appendix~\ref{sec:exact} gives both tests.
+The test at equal degrees is an obstruction to the specific pointwise inequality. Finer
+subdivision cannot remove it. It gives no upper bound on \(c_7\).
+The proof asks for positivity for \emph{every} pair of common masses
+in the indicated intervals, without asking whether those masses occur
+together at a stationary minimum of small density.
+
+\subsection{What stationarity leaves out}\label{sec:variation}
+
+The argument above needs only the first variation of \(C\). At a
+minimum there is a further constraint. Let \(f\) be any real function
+on the labels, put \(\mu=\E_p f\) and \(g=f-\mu\). Replace \(p_i\)
+by \(p_i(1+t g_i)\). Both signs of sufficiently small \(t\) are
+feasible, even at zero atoms. Differentiating the seven factors twice
+selects \(42\) ordered pairs of distinct positions. Hence
+\[
+ 0\le C''(0)=42 C\,\markE[g(x)g(x')],\qquad
+ \markE[f(x)f(x')]\ge\mu^2 .
+\]
+The second assertion uses the stationary marginals. Equivalently,
+vary by \(f\) itself and subtract \(C(1+t\mu)^7\) from the
+unnormalized objective. Homogeneity and minimality give the same
+inequality. This form avoids dividing by the total mass of the varied weights.
+
+For a fixed anchor \(s\) let \(a_s(t)\) be the common mass in
+the colour of \(st\). Set \(f(t)=a_s(t)\) on red edges from \(s\)
+and \(f(t)=-a_s(t)\) on blue edges. Then
+\[
+ \markE[f(x)f(x')]\ \ge\
+ \left(\sum_{t:\,st\ \text{red}}p_t a_s(t)
+       -\sum_{t:\,st\ \text{blue}}p_t a_s(t)\right)^2 .
+\]
+The square couples the two colour-weighted first moments. The pair
+on the left consists of marked members, whereas~\eqref{eq:pair}
+uses independent neighbours.
+
+Stationarity alone does not imply the general inequality
+\(\markE[f(x)f(x')]\ge\mu^2\). Give a four-cycle red
+edges and loops, and colour opposite pairs blue. Uniform weights are stationary by
+symmetry. No blue triple is possible. A red tuple lies on a cycle
+edge, with each singleton counted twice. Thus, indexing cyclically,
+\[
+             C(p)=\sum_i(p_i+p_{i+1})^7-\sum_i p_i^7 .
+\]
+Alternating \(+t,-t\) about \(1/4\) preserves the edge sums and
+increases the subtracted sum by
+\(21t^2/256+35t^4/16+7t^6\). Thus every \(0<|t|\le1/4\)
+gives a feasible descent. The second variation is negative, so
+the general inequality fails for the alternating function. We make no such
+claim for the function attached to an anchor above.
+
+\subsection{More information from the same three outsiders}\label{sec:tensor}
+
+Fix \(Q,y\) and put \(A=Z_y,\ B=Q\setminus A\). For an outsider
+\(v\) take the tensor product of its centred vectors on \(A,B\),
+using zero for an empty class. The dot product for \(z,w\) is
+\(D_A(z,w)D_B(z,w)\). Write \(u_i(v)\) and \(q_k(v)\) for the
+coordinates on the two classes. With \(Q,y\) fixed and the same
+report function \(f\) on both draws, independence gives
+\[
+ \E\big[f(z)f(w)D_A(z,w)D_B(z,w)\big]
+ =\sum_{i\in A,\,k\in B}\big(\E[f(z)u_i(z)q_k(z)]\big)^2 .
+\]
+
+Take \(j=3\). Let each of \(z,w\) hit one member of \(A\) and two
+of \(B\), fixing both bits to \(y\). The two intersections \(u,v\)
+range independently over \(\{0,1\}\) and \(\{0,1,2\}\). In \(A\)
+repeat the hit or change it. For example, number the members
+from zero, put \(A=\{0,1,2\}\) and take \(Z_z=\{0,3,4\}\).
+Choose \(0\) or \(1\) for the first hit of \(w\), and add one
+of \(\{5,6\},\{3,5\},\{3,4\}\) in \(B\).
+The row indices in Table~\ref{tab:overlap}
+stay fixed as we vary the intersections. The corresponding multipliers are
+\[
+  1,\qquad u+v-9/7,\qquad u-1/3,\qquad v-1 .
+\]
+Each has zero mixed difference on the unit square. The product
+\((u-1/3)(v-1)\) has mixed difference one. It therefore adds a
+direction even with the number of outsiders fixed.
+
+After both overlap families are removed, no redistribution can change the
+negative class sum, so a repair must change the weights themselves. The
+tensor product gives us a direction to test together with the other
+weights. At equal degrees, where the prices leave so little room,
+minimality might help us restrict the pairs
+we need to test.
+
+\paragraph{Open questions.}
+Can the tensor term raise the bound when optimized with the other
+weights? Can we carry the covariance inequality for two marked
+members through the completion identity to independent neighbours
+and so restrict the domain of~\eqref{eq:pair}? Neither observation
+alone improves the bound.
+
+\section{Verification}\label{sec:verification}
+
+The companion Lean~4 development \lean{RamseySeven} proves
+Theorems~\ref{thm:main}, \ref{thm:iid}, \ref{thm:two} and~\ref{thm:twoiid},
+including the finite computations they use. The main statement
+is in \lean{RamseySeven.Frontier}. There \lean{iid} gives the strict weighted
+bound of Theorem~\ref{thm:iid}, \lean{strict} the strict
+limit and \lean{refined} the minority-loop estimate of
+Theorem~\ref{thm:main}. The declaration \lean{convergence} identifies the
+infimum over uniform independent models with the limit of the minima over
+unordered sets. Lean writes each minimum \(m_n\) as an infimum. The two agree,
+since \(K_n\) has only finitely many colourings. In the formal statements a colouring is a symmetric Boolean
+matrix on a finite set of labels. The proof uses finite weighted sums,
+with the clique event included in the weights where the paper uses
+conditional expectations. This also covers a clique colour of
+probability zero.
+
+The weights of Propositions~\ref{prop:marked} and~\ref{prop:continuous} are
+rational numbers. The file \lean{FivePrice.Ticket} stores integers. Dividing
+them by \(Z=420\cdot10^{14}\) gives the coefficients of the polynomials, the
+matrices \(T_{ji}\), the values of \(\delta\) and the constants \(\sigma,\nu\).
+The row entries for \(K\) have the divisor \(10^7\) instead.
+In the stored integers, \eqref{eq:signs} and~\eqref{eq:G} appear multiplied by
+the positive factor \(Z\), and~\eqref{eq:flow} by \(42Z\). Table~\ref{tab:formal} in
+Appendix~\ref{sec:modules} locates the main steps, and
+\href{https://github.com/abenenson/ramsey-k7/blob/v1.1.0/TECHNICAL.md\#reading-the-packed-data}{\emph{Reading the packed data} in \lean{TECHNICAL.md}}
+explains how to decode the weights and repeat the calculations in
+Appendix~\ref{sec:exact}.
+
+\paragraph{Scope of the check.}
+The computation
+includes the orbit and permutation witnesses, the factor products,
+the integer comparisons and their interpretation over the reals.
+The proof depends only on the checks of the proposed coefficients.
+Their discovery and the question of optimality are outside the
+formal statements. The separate file \lean{scripts/Remarks.lean} checks the
+unequal-degree test in Appendix~\ref{sec:exact} and the positivity thresholds
+given in the README.
+
+\paragraph{What the check rests on.}
+The development uses Lean~4.36.0, with Mathlib pinned in the repository.
+The file \lean{Verify.lean} checks every declaration of the library,
+private ones included, and allows only the axioms \lean{propext},
+\lean{Classical.choice} and \lean{Quot.sound}. So no part rests on compiled
+evaluation (\lean{native\_decide}). The file \lean{Challenge.lean} states
+the eleven main theorems with nothing but Mathlib, so that a reader can
+compare the statements without reading the library.
+
+Lean proves Theorems~\ref{thm:main}, \ref{thm:iid}, \ref{thm:two}
+and~\ref{thm:twoiid} with everything they use. The intermediate results enter
+that proof in Lean's own form, some of them scaled or rearranged. The page
+derives their printed forms, from Lean's finite checks where they depend on
+the certificate. The finite inequalities~\eqref{eq:host} are printed as Lean checks them.
+For Section~\ref{sec:limits} and Appendix~\ref{sec:exact} the modules of
+Table~\ref{tab:formal} check, again in Lean's own form, the two complete classes
+of contexts with their integer totals, the two necessary conditions on
+\(\cstar\), the failure after removing the price \(3.503\), the
+second-variation inequality with the four-cycle, and the tensor square with its
+separation from the earlier multipliers. The other arithmetic there is done on
+the page. Zenodo archives the releases under
+\doi{10.5281/zenodo.25582851}, the DOI for all versions.
+
+\paragraph{Methods and verification.}
+The author chose the problem, set the goals and the standard of proof, led the research strategy, and built and directed the multi-agent pipeline in which AI systems worked out most of the arguments, searched for the certificates and wrote the Lean proof.
+Trust reduces to the formal definitions and the Lean kernel with the
+standard axioms \lean{propext}, \lean{Classical.choice} and
+\lean{Quot.sound}.
+
+\appendix
+
+\section{A smaller certificate with two prices}\label{sec:two}
+
+This appendix proves a slightly weaker bound from less data. Two of the
+five prices are enough, and the polynomial check of~\eqref{eq:G} starts from
+14 tetrahedra in place of 168. The bound is independent of
+Theorem~\ref{thm:main} and shows how much already comes from ten positions
+and both exposure orders.
+
+\begin{theorem}\label{thm:two}
+Put \(\LS=2490698938/10^{17}\). We have \(c_7>\LS\). For every colouring as in Theorem~\ref{thm:main},
+\[
+        \LS< r_n m(b)+\frac{21}{n}
+              \left(\frac{\lfloor(n+1)/2\rfloor}{n}\right)^5 .
+\]
+\end{theorem}
+
+\begin{theorem}\label{thm:twoiid}
+For any finite model, allowing zero weights, \(C(p)>\LS\).
+\end{theorem}
+
+\begin{proof}[Proof of Theorems~\ref{thm:two} and~\ref{thm:twoiid}]
+Take \(L=\LS\) and \(\cstar=U\LS=2.490698938\) throughout. Use the same
+six-clique bound, and the bounds of
+Lemma~\ref{lem:prices} at the prices \(2.113\) and \(6\) alone. The
+interpolation~\eqref{eq:bill} then has the points \((0,0)\),
+\((2.113,3874.99)\) and \((6,9569.99)\) and continues horizontally.
+The coefficients of the polynomials, the matrices and the constants differ
+between the two certificates, but their shapes agree.
+Lemma~\ref{lem:degree} applies since \(\cstar<2.51\).
+
+Propositions~\ref{prop:marked} and~\ref{prop:continuous} hold for these data
+as well. For the first, the potential \(V_u\) of the smaller certificate also
+satisfies~\eqref{eq:flow}, and the proof in Section~\ref{sec:marked} applies.
+For the second, the certificate proves \(G_{ji}\ge0\) for every
+four-outcome law with \(17/64\le z_x,z_y\le47/64\), as the proposition states.
+The test of Appendix~\ref{sec:tests} uses 8,139 leaves from 14 initial
+tetrahedra, one for each feasible pair \(j,i\). For~\eqref{eq:pair} it covers the degree
+range with 24 terminal intervals for six pieces across both sides.
+The sign conditions~\eqref{eq:signs} are verified for this certificate by
+the same Bernstein test.
+The proof of Theorems~\ref{thm:main} and~\ref{thm:iid} in
+Section~\ref{sec:bridge} now applies.
+\end{proof}
+
+The five-price bound improves this one by
+\({1.2751341\times10^{-10}}\). More prices give more chords for the
+same pair of costs, but the costs themselves and the marked comparison
+also change. The difference of the bounds cannot be attributed to
+the number of prices alone. At \(Y=4X\), for example,
+the two-price interpolation starts its chord farther to the left than the
+five-price one, at \(2.113\). This distinction matters even when the two endpoints
+of an edge have the same degree, as Appendix~\ref{sec:exact} shows.
+
+\section{The order-eight certificates}\label{sec:eight}
+
+This appendix proves the two lemmas of Section~\ref{sec:prices}. The first
+is a finite check. Its data are summarized in Table~\ref{tab:prices}.
+
+\begin{table}[htbp]
+\centering
+\caption{The five prices and the numbers of factor rows in their
+order-eight checks. The smaller certificate uses the two indicated
+prices and the same six-clique bound.}
+\label{tab:prices}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Price \(q\) & \(2.113\) & \(3.503\) & \(6\) & \(10\) & \(16\)\\
+\midrule
+Bound \(b_q\) & \(3874.99\) & \(6119.99\) & \(9569.99\) & \(13479.99\) & \(16199.99\)\\
+Factor rows & 639 & 639 & 355 & 355 & 355\\
+Two-price choice & yes & & yes & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\needspace{5\baselineskip}
+\subsection{Proof of the order-eight inequalities}
+
+\begin{proof}[Proof of Lemma~\ref{lem:prices}]
+We give the finite test and its justification. For an eight-position
+red--blue graph \(G\) let \(n_k(G)\) and \(\overline n_k(G)\) be the numbers of
+red and blue \(k\)-cliques, and let \(\overline G\) be the colour complement.
+On eight independent positions these counts have means \(\binom8k R_k\) and
+\(\binom8k B_k\).
+
+\paragraph{A row of a certificate.}
+Choose \(t\in\{2,4,6\}\) roots and two disjoint tails of
+\(m=(8-t)/2\) positions each, all in a fixed order. We call this a split. The
+certificate lists \(280,210,28\) splits for \(t=2,4,6\).
+The colouring of the roots, read in the fixed order, selects a block of rows and
+a finite list of column maps. The list may be empty and may repeat a map.
+A row of the block is an integer-valued function \(f\) on the columns of the
+block. A tail adds the edges from it to the roots and the edges inside it.
+A column map \(\varphi\) sends each colouring of these added edges to a column.
+If \(A,B\) are the colourings added by the two tails, the correction is
+\(f(\varphi(A))f(\varphi(B))\), with the same \(f\) and \(\varphi\) for both.
+Edges between tails play no part. See the signed rows in \lean{Certificates.Base.BaseData} and \lean{Certificates.Next.NextData}. Conditional on the root
+labels the block and the maps are fixed, and \(A,B\) are independent with the
+same law, so
+\[
+       \E[f(\varphi(A))f(\varphi(B))\mid\text{roots}]
+       =\E[f(\varphi(A))\mid\text{roots}]^2\ge0 .
+\]
+A label can occur on both tails because it is the positions that
+are independent. For example, with a uniform law on two labels the
+first draws on the two tails agree with probability \(1/2\).
+
+\paragraph{The pointwise test.}
+For one family of rows let \(\Sigma_t(G)\) sum these products over the listed
+splits with \(t\) roots, over the selected column maps with their repetitions
+and over the rows of the selected block. Put
+\[
+       \Lambda(G)=72\,\Sigma_2(G)+8\,\Sigma_4(G)+2\,\Sigma_6(G).
+\]
+Each price \(q\) has its own rows, which give \(\Lambda_q\). The rows for the
+six-clique test give \(\Lambda^{\mathrm{sym}}\), which we use on \(G\) and on
+\(\overline G\).
+The finite inequalities verified for every \(G\) are
+\raisetarget{6pt}%
+\begin{equation}\label{eq:host}
+ \begin{aligned}
+ 720\cdot10^{22}\,n_5(G)+5040\cdot10^{22}\,q\,\overline n_7(G)
+   -\Lambda_q(G)&\ge 40320\cdot10^{14}\,b_q,\\
+ 1440\cdot10^{24}\big(n_6(G)+\overline n_6(G)\big)
+   -\Lambda^{\mathrm{sym}}(G)-\Lambda^{\mathrm{sym}}(\overline G)
+   &\ge 40320\cdot10^{16}\,D .
+ \end{aligned}
+\end{equation}
+All terms are integers. Here \(40320=8!\), and the factors \(720,5040,1440\)
+are \(8!\) divided by \(\binom85,\binom87,\binom86\). Dividing the first line by
+\(8!\,10^{22}\) and the second by \(8!\,10^{24}\) therefore turns the means of
+the clique terms into \(R_5+qB_7\) and \(R_6+B_6\), and the right sides into
+\(b_q/U\) and \(D/U\).
+To reproduce the calculation, form each column
+dot product of the factor rows as described in
+\lean{TECHNICAL.md}, sum over the splits and the selected maps,
+and subtract as in~\eqref{eq:host}. The symmetric
+test uses 208 rows in 68 blocks. Each price uses the same 166 root
+blocks, with 13,024 columns in all. Thus one can identify the two columns
+once per split and selected map and apply several different dot products.
+
+\paragraph{Coverage.}
+Starting with one vertex, extend each representative by a vertex with
+every possible red neighbourhood. A proposed image in the next list
+comes with a permutation. Checking bijectivity and all edge colours
+proves coverage by induction, since deleting a vertex and then
+relabelling transports its whole neighbourhood. At order eight there
+are 12,346 entries. A second checked permutation sends each entry to a
+member of a list of 6,178 representatives or its colour complement.
+Both orientations of every pair are checked for the asymmetric
+objectives. The symmetric objective is invariant under interchange of
+colours. This covers all \(2^{28}\) labelled graphs without an
+assumption that any list is irredundant.
+
+\paragraph{The multipliers.}
+There are as many listed splits as ways to choose an unordered root set, then an
+unordered bipartition of its complement into equal tails. For \(t=2,4,6\) the
+numbers are respectively
+\[
+     \binom82\binom63/2=280,\qquad
+     \binom84\binom42/2=210,\qquad
+     \binom86\binom21/2=28 .
+\]
+The multipliers \(72,8,2\) are \(2(m!)^2\), the number of ways to order the two
+tails and to exchange them. Together with the \(t!\) orders of the roots each
+total is \(8!\). For example at \(t=4\) it is \(210\cdot24\cdot8=8!\).
+The proof does not use this count, and we do not claim that \(\Lambda\) is a sum
+over all \(8!\) orders. It needs only that the multipliers are positive
+and that \(\Lambda\) does not change when the positions are permuted.
+
+Since the multipliers are positive, the conditional squares above give
+\(\Lambda\) a nonnegative mean in every model. This also holds with the two
+colours exchanged.
+To check invariance it suffices to transport the selections of block and maps under
+the seven adjacent transpositions. The test checks the maps of edges,
+the column identities and inverse bijections of the selections,
+including repetitions. Composing gives invariance under every
+permutation, so testing the representatives suffices. Finally each
+proposed Gram entry is checked against the integer factors. Taking
+expectations in~\eqref{eq:host} proves the lemma.
+\end{proof}
+
+\subsection{Proof of the degree bounds}\label{sec:degproof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:degree}]
+Fix a root of red degree \(z\) and write \(\mu_R,\mu_B\) for the
+restrictions of \(p\) to its two neighbourhoods. Their masses are
+\(z,1-z\). Consider
+\begin{equation}\label{eq:outsider}
+ zR_5(\mu_R)+B_7(\mu_R)+R_6(\mu_B)+(1-z)B_6(\mu_B).
+\end{equation}
+Its average over the root is at most \(R_6+B_7\). For a red
+six-clique, the first term counts a fresh outsider hitting a specified
+member in red, while the third counts an outsider missing every member
+in red. These events are disjoint. For a blue seven-clique the last
+term counts a blue hit on a specified member and the second counts
+no blue hit. The distinguished positions can be exchanged because
+all draws are independent with the same law.
+
+By Lemma~\ref{lem:prices}, \(U(R_5+B_7)\ge3874.99/2.113\ge1740\)
+and \(U(R_6+B_6)\ge3312\). Apply the first bound inside \(\mu_R\)
+and the second inside \(\mu_B\). Replacing sixth powers of their
+masses by seventh powers only weakens the lower bound. Thus
+\(U\) times~\eqref{eq:outsider} is at least
+\[
+       1740 z^7+3312(1-z)^7\ge36 .
+\]
+For the last step, the tangent at \(z=527/1000\) exceeds \(36\) at
+both ends of \([0,1]\), and the function is convex. Averaging gives
+the first assertion.
+
+Now fix a supported root \(s\) with red degree \(d>0\) and use the
+first assertion on its normalized red neighbourhood. Multiplication
+by \(d^7\) gives
+\begin{equation}\label{eq:degree}
+ 36d^7\le U\{dR_6(\mu_R)+B_7(\mu_R)\}\le 2dUC.
+\end{equation}
+Indeed a red six-clique extends through \(s\), so
+\(R_6(\mu_R)\le C_s=C\). In the blue term retain only the restriction
+that its first label \(v\) lies in the red neighbourhood. Its
+contribution is at most \(\sum_v\mu_R(v)C_v=dC\)
+by~\eqref{eq:stat}. Since \(36(47/64)^6>2\cdot2.51\), this proves
+the upper bound. A zero degree already satisfies it. Apply the same
+argument to the other colour to obtain the strict lower bound.
+\end{proof}
+
+\section{The products in the marked correction}\label{sec:index}
+
+Section~\ref{sec:marked} used two facts about the corrections \(K\) and
+\(\delta\), namely \(\markE K\ge0\) and \(\markE\delta=0\). The first holds for
+any list of products of the form given there. This appendix records the list
+used, proves the second fact and says what is checked about the contexts.
+
+\paragraph{The row indices.}
+Here is the full range
+of reports used to index the rows of \(K\). For \(v=z,w\) define
+\[
+ k_v=|Z_v|,\qquad a_v=|Z_y\cap Z_v|,\qquad
+ I(v)=2\big[(8-j)a_v+k_v-a_v\big]+e_{yv}.
+\]
+For fixed \(j\) the index \(I(v)\) records the number of hits
+in each class and the bit to \(y\), since \(0\le k_v-a_v\le7-j\).
+A row assigns a rational number to each possible index.
+
+\begin{table}[htbp]
+\centering
+\caption{Products in the marked correction \(K\). Each row vector
+\(f\) contributes the product of its two entries times the displayed
+multiplier. A separate list of vectors is used for each stratum.}
+\label{tab:overlap}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Row selected by & Entry for \(v\) indexed by & Multiplier\\
+\midrule
+Whole clique & \(k_v\) & \(1\) or \(D_Q\)\\
+Hit count \(j\) & \(2k_v+e_{yv}\) & \(1\)\\
+Hit count \(j\) & \(I(v)\) & \(1\)\\
+Hit count \(j\) & \(I(v)\) & \(D_{Z_y}\)\\
+Hit count \(j\) & \(I(v)\) & \(D_{Q\setminus Z_y}\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The scalar correction.}
+The table for \(\delta\) has two checked
+properties. Complementing all six bits preserves its value, and the
+four cyclic rotations of the arguments have sum zero. Complement
+invariance lets us evaluate \(\delta\) in a fixed colour, even though
+\(T\) was selected by the clique. Under stationarity~\eqref{eq:stat} the four labels
+\(x,y,z,w\) then have the ordinary independent law. Rotation proves
+\(\markE\delta=0\). With two clique members independence could fail.
+
+\paragraph{The contexts and the potential.}
+The computation checks the distinct row multisets and their integer
+multiplicities, whose sum before adding the three outside bits is
+\(8^7\). It also checks the permutation \(\pi\) of the contexts.
 One way to find a potential is to arrange isomorphic contexts in a
 cycle and accumulate their weighted scores from an arbitrary starting
 point. All but the closing inequality then hold with equality.
@@ -1180,62 +1673,23 @@ For verification it suffices to check~\eqref{eq:flow}, the inverse
 permutation and the edge bijections. Even a partition of an
 isomorphism class into several cycles is harmless.
 
-\paragraph{An overlap that matters.}
-Let \(y\) miss the whole clique, let \(z\) hit six members and let
-\(w\) hit just the remaining one. Then \(D_{Q\setminus Z_y}=-6/7\).
-In the five-price check take \(yw\) to have the clique colour and
-\(yz,zw\) its opposite. For two prices take all three outside
-edges opposite to the clique. In each case deleting the last two
-families in Table~\ref{tab:overlap} breaks~\eqref{eq:flow} at the
-given potential. Could changing the potential or permutation repair it?
+\section{Certifying the polynomial inequalities}\label{sec:tests}
 
-Let \(H_6\) be the six members hit by \(z\) and \(r\) the seventh.
-Neither \(y\) nor \(w\) can belong to a seven-clique of the marked
-colour, since each has degree at most two in it. The edge \(rz\)
-is absent in this colour. Thus the only marks are \(H_6\) with
-\(r\) or with \(z\). The outside hit counts are \(0,6,1\) in the
-first case and \(0,6,0\) in the second. In the second case the
-edge to \(r\) distinguishes \(w\) from \(y\). The six orders for
-each mark give twelve distinct contexts, the entire isomorphism class.
-
-Every admissible permutation preserves this class. Summing the left
-side of~\eqref{eq:flow} over it gives zero for every potential,
-even on several cycles. In units of \(1/(42Z)\), where
-\(Z=420\cdot10^{14}\), the sums on the right are
-\begingroup
-\abovedisplayshortskip=\abovedisplayskip
-\belowdisplayshortskip=\belowdisplayskip
-\[
-\begin{array}{lrr}
- &\text{intact}&\text{after deletion}\\
- \text{five prices}&299621992773600&-2710332223822702080\\
- \text{two prices}&295537414788000&-2793761594416800 .
-\end{array}
-\]
-\endgroup
-The negative totals rule out every such repair with the remaining
-scores fixed. Changing those scores is a separate possibility.
-
-\section{Certifying the polynomial inequalities}\label{sec:poly}
-
-Two features make the continuous part of the proof tractable.
-In~\eqref{eq:G} there are four probabilities with two restricted
-marginals. In~\eqref{eq:pair} the two common masses vary separately,
-but the two degrees are determined by one parameter. We describe
+This appendix proves Proposition~\ref{prop:continuous} by the two tests
+outlined in Section~\ref{sec:poly}. We describe
 the domains first, since they determine which coefficients can be
 compared.
 
-\subsection{A simplex with restricted marginals}
+\subsection{Twelve tetrahedra}
 
-Call the right side of~\eqref{eq:G} minus its left side \(G_{ji}(u)\).
-There are fourteen cases, \(i\in\{0,1\}\) and \(i\le j\le i+6\).
+There are fourteen cases of \(G_{ji}\), \(i\in\{0,1\}\) and \(i\le j\le i+6\).
 In each case~\eqref{eq:recover} is affine, so the deficit has degree
 at most four. In particular the skew term of \(N_0\) has a cubic
 factor times an affine factor, and the gap has degree two.
 
-The two-price certificate proves \(G_{ji}\ge0\) on the full simplex.
-For five prices we use Lemma~\ref{lem:degree} at \emph{both} labels.
+We use Lemma~\ref{lem:degree} at \emph{both} labels.
 Write \(s=64z_x,\ t=64z_y,\ r=64u_3\). The domain becomes
+\raisetarget{6pt}%
 \begin{equation}\label{eq:tiles}
  \begin{aligned}
     64u&=(64-s-t+r,\ s-r,\ t-r,\ r),\\
@@ -1310,17 +1764,12 @@ on \(\{0,\ldots,4\}^3\) proves the identity. Indeed one may apply
 the univariate root bound in each coordinate in turn. Points outside
 the simplex are legitimate for this identity test.
 
-Nonnegative coefficients imply nonnegativity everywhere on the
-tetrahedron. A negative mixed coefficient may be inconclusive.
-For example \((x-y)^2\) has a negative \(xy\) coefficient, but on
-the half with \(x\ge y\) the substitution \(x=u+v/2,\ y=v/2\)
-leaves \(u^2\). This is exactly bisection of the edge between the
-\(x\) and \(y\) vertices, with the other coordinates unchanged.
-The other child interchanges \(x,y\). More generally, at each split
+Nonnegative coefficients settle a tetrahedron, and otherwise we bisect an
+edge as in the example \((x-y)^2\) of Section~\ref{sec:poly}. At each split
 the two children cover the parent, and multiplying by \(2^4\)
 clears the new denominators. Every terminal tetrahedron passes the
-coefficient test. There are 8,139 leaves from 14 initial tetrahedra
-for two prices and 10,515 from \(14\cdot12=168\) for five prices.
+coefficient test. There are 10,515 leaves from \(14\cdot12=168\) initial
+tetrahedra.
 This proves~\eqref{eq:G} by finite induction on the subdivisions.
 
 \subsection{One degree partition for two colours}
@@ -1374,26 +1823,61 @@ other variable prove, for every \(l,l'\),
 \]
 The two lower bounds add to one. This remains true after taking
 the minima separately, so the sum in~\eqref{eq:pair} is at least
-\(1/D_0>0\) on the interval. The two-price test covers the degree
-range with 24 terminal intervals for six pieces across both sides.
-The five-price test uses 29 intervals for twelve pieces. All row
+\(1/D_0>0\) on the interval.
+The test uses 29 intervals for twelve pieces. All row
 checks terminate with the stated lower bounds.
 \end{proof}
 
-\section{What limits the comparison?}\label{sec:limits}
+\section{Exact values behind the limits}\label{sec:exact}
 
-The two-price bound already comes from ten positions and uses both
-exposure orders. The five-price bound improves it by
-\({1.2751341\times10^{-10}}\). More prices give more chords for the
-same pair of costs, but the costs themselves and the marked comparison
-also change. The difference of the bounds cannot be attributed to
-the number of prices alone.
+This appendix gives the exact numbers behind the opening of
+Section~\ref{sec:limits}, for both certificates.
 
+\subsection{An overlap that matters}
+
+Let \(y\) miss the whole clique, let \(z\) hit six members and let
+\(w\) hit just the remaining one. Then \(D_{Q\setminus Z_y}=-6/7\).
+In the five-price check take \(yw\) to have the clique colour and
+\(yz,zw\) its opposite. For two prices take all three outside
+edges opposite to the clique. In each case delete the last two
+families in Table~\ref{tab:overlap}. Then~\eqref{eq:flow} fails at the given
+potential for some context in the isomorphism class of this one.
+Could changing the potential or permutation repair it?
+
+Let \(H_6\) be the six members hit by \(z\) and \(r\) the seventh.
+Neither \(y\) nor \(w\) can belong to a seven-clique of the marked
+colour, since each has degree at most two in it. The edge \(rz\)
+is absent in this colour. Thus the only marks are \(H_6\) with
+\(r\) or with \(z\). The outside hit counts are \(0,6,1\) in the
+first case and \(0,6,0\) in the second. In the second case the
+edge to \(r\) distinguishes \(w\) from \(y\). The six orders for
+each mark give twelve distinct contexts, the entire isomorphism class.
+
+Every admissible permutation preserves this class. Summing the left
+side of~\eqref{eq:flow} over it gives zero for every potential,
+even on several cycles. In units of \(1/(42Z)\), where
+\(Z=420\cdot10^{14}\), the sums on the right are
+\begingroup
+\abovedisplayshortskip=\abovedisplayskip
+\belowdisplayshortskip=\belowdisplayskip
+\[
+\begin{array}{lrr}
+ &\text{intact}&\text{after deletion}\\
+ \text{five prices}&299621992773600&-2710332223822702080\\
+ \text{two prices}&295537414788000&-2793761594416800 .
+\end{array}
+\]
+\endgroup
+The negative totals rule out every such repair with the remaining
+scores fixed. Changing those scores is a separate possibility.
+
+\needspace{8\baselineskip}
 \subsection{A test at equal degrees}
 
 How far can the target rise with the other data fixed?
 Take \(d=1/2,\ a=a'=1/4\) in~\eqref{eq:pair}. Both sides use
 \(h=1/4\), and \(d^2-a=0\) eliminates \(\nu\). The sum reduces to
+\raisetarget{5pt}%
 \begin{equation}\label{eq:sample}
     \frac{Dg}{4^6}+\frac{M(P,\beta/16)}{4^5}
                        +\cstar(\sigma-W).
@@ -1421,20 +1905,26 @@ and \(0.00149\) at its own threshold.
 
 In each case the slope \(\sigma-W\) is negative. Solving for the
 zero of the indicated line gives the necessary conditions
+\begingroup
+\abovedisplayshortskip=\abovedisplayskip
+\belowdisplayshortskip=\belowdisplayskip
 \[
 \begin{aligned}
  \cstar &< \frac{205765399247789503295917}{82178346857830400000000}
-       \simeq 2.5038882761 &&\text{(five prices)},\\
+       \simeq 2.5038882761 &&\text{(five prices)},\\[6pt]
  \cstar &< \frac{11356796333005348128030957}{4556640643962567680000000}
        \simeq 2.4923616366 &&\text{(two prices)}.
 \end{aligned}
 \]
-Equality already fails. A numerical diagnostic suggests much less room
-away from equal degrees. Keep the five-price weights
-fixed and substitute \((d,a/d,a'/(1-d))=(0.4534,0.4546,0.5025)\)
-in~\eqref{eq:pair}. The sum crosses zero near \(2.50345030\) as
-\(\cstar\) varies. This sample lies outside the formal check of
-the ceilings and establishes neither an optimum nor a better bound.
+\endgroup
+Equality already fails. For the same five-price weights take
+\((d,a/d,a'/(1-d))=(0.4534,0.4546,0.5025)\). On each side the line through
+the origin attains the minimum. As \(\cstar\) increases, the sum
+in~\eqref{eq:pair} decreases and vanishes at a rational number \(u\), named
+\lean{UnequalSample.root.1} in the file \lean{scripts/Remarks.lean}.
+Thus \(2.503450279<u\simeq 2.50345030\), and the test requires \(\cstar<u\).
+This establishes neither optimality nor a better lower bound and gives no
+upper bound on \(c_7\).
 
 Now keep all five-price weights fixed and remove just the price
 \(3.503\). Join \(2.113\) directly to \(6\), retaining the other
@@ -1445,185 +1935,76 @@ pieces. The new chord evaluated at the same costs is
 Inserting this line for \(M\) in~\eqref{eq:sample} at \(2.503450279\)
 gives less than \(-0.0018124\). The new minimum is at most this line.
 Thus we can isolate the effect of one price without changing the costs.
+It defeats~\eqref{eq:pair} at equal degrees on every subdivision.
 
-This is an obstruction to the specific pointwise inequality. Finer
-subdivision cannot remove it. It gives no upper bound on \(c_7\).
-The proof asks for positivity for \emph{every} pair of common masses
-in the indicated intervals, without asking whether those masses occur
-together at a stationary minimum of small density.
+\needspace{35\baselineskip}
+\section{Where to find each step in Lean}\label{sec:modules}
 
-\subsection{What stationarity leaves out}
+This appendix matches the results to modules of the development. The two-price Theorems~\ref{thm:two} and~\ref{thm:twoiid} are in
+\lean{Short}, with the same declaration names as \lean{Frontier}
+and their weights in \lean{TwoPrice.Ticket}.
 
-The argument above needs only the first variation of \(C\). At a
-minimum there is a further constraint. Let \(f\) be any real function
-on the labels, put \(\mu=\E_p f\) and \(g=f-\mu\). Replace \(p_i\)
-by \(p_i(1+t g_i)\). Both signs of sufficiently small \(t\) are
-feasible, even at zero atoms. Differentiating the seven factors twice
-selects \(42\) ordered pairs of distinct positions. Hence
-\[
- 0\le C''(0)=42 C\,\markE[g(x)g(x')],\qquad
- \markE[f(x)f(x')]\ge\mu^2 .
-\]
-The second assertion uses the stationary marginals. Equivalently,
-vary by \(f\) itself and subtract \(C(1+t\mu)^7\) from the
-unnormalized objective. Homogeneity and minimality give the same
-inequality. This form avoids dividing by the mass of any label.
-
-For a fixed anchor \(s\) let \(a_s(t)\) be the common mass in
-the colour of \(st\). Set \(f(t)=a_s(t)\) on red edges from \(s\)
-and \(f(t)=-a_s(t)\) on blue edges. Then
-\[
- \markE[f(x)f(x')]\ \ge\
- \left(\sum_{t:\,st\ \text{red}}p_t a_s(t)
-       -\sum_{t:\,st\ \text{blue}}p_t a_s(t)\right)^2 .
-\]
-The square couples the two colour-weighted first moments. The pair
-on the left consists of marked members, whereas~\eqref{eq:pair}
-uses independent neighbours.
-
-To see why minimality matters, give a four-cycle red edges and loops
-and colour opposite pairs blue. Uniform weights are stationary by
-symmetry. No blue triple is possible. A red tuple lies on a cycle
-edge, with each singleton counted twice. Thus, indexing cyclically,
-\[
-             C(p)=\sum_i(p_i+p_{i+1})^7-\sum_i p_i^7 .
-\]
-Alternating \(+t,-t\) about \(1/4\) preserves the edge sums and
-increases the subtracted sum by
-\(21t^2/256+35t^4/16+7t^6\). Thus every \(0<|t|\le1/4\)
-gives a feasible descent. The second variation is negative, so
-the alternating test violates the covariance inequality.
-
-\subsection{More information from the same three outsiders}
-
-Fix \(Q,y\) and put \(A=Z_y,\ B=Q\setminus A\). For an outsider
-\(v\) take the tensor product of its centred vectors on \(A,B\),
-using zero for an empty class. The dot product for \(z,w\) is
-\(D_A(z,w)D_B(z,w)\). Write \(u_i(v)\) and \(q_k(v)\) for the
-coordinates on the two classes. With \(Q,y\) fixed and the same
-report function \(f\) on both draws, independence gives
-\[
- \E\big[f(z)f(w)D_A(z,w)D_B(z,w)\big]
- =\sum_{i\in A,\,k\in B}\big(\E[f(z)u_i(z)q_k(z)]\big)^2 .
-\]
-
-Take \(j=3\). Let each of \(z,w\) hit one member of \(A\) and two
-of \(B\), fixing both bits to \(y\). The two intersections \(u,v\)
-range independently over \(\{0,1\}\) and \(\{0,1,2\}\). In \(A\)
-repeat the hit or change it. For example, number the members
-from zero, put \(A=\{0,1,2\}\) and take \(Z_z=\{0,3,4\}\).
-Choose \(0\) or \(1\) for the first hit of \(w\), and add one
-of \(\{5,6\},\{3,5\},\{3,4\}\) in \(B\).
-Every report in Table~\ref{tab:overlap}
-is fixed. Its multipliers are
-\[
-  1,\qquad u+v-9/7,\qquad u-1/3,\qquad v-1 .
-\]
-Each has zero mixed difference on the unit square. The product
-\((u-1/3)(v-1)\) has mixed difference one. It therefore adds a
-direction even with the number of outsiders fixed.
-
-The same three outsiders measure completion costs and overlaps.
-With the remaining weights fixed, deleting both within-class overlap
-families leaves a negative class sum in~\eqref{eq:flow} that no
-transfer can change. The tensor product offers a new way to use
-those overlaps. With the five-price weights fixed, removing the
-price \(3.503\) defeats~\eqref{eq:pair} at equal degrees on every
-subdivision. Here minimality might help us restrict the pairs
-we need to test.
-
-\paragraph{Open questions.}
-Can the tensor term raise the bound when optimized with the other
-weights? Can we carry the covariance inequality for two marked
-members through the completion identity to independent neighbours
-and so restrict the domain of~\eqref{eq:pair}? Neither observation
-alone improves the bound.
-
-\section{Verification}\label{sec:verification}
-
-The companion Lean~4 development \lean{RamseySeven} contains both
-sets of rational witnesses. Table~\ref{tab:formal} locates the main
-steps. In the formal statements a colouring is a symmetric Boolean
-matrix on a finite set of labels. The proof uses finite weighted sums,
-with the clique event included in the weights where the paper uses
-conditional expectations. This also covers a clique colour of
-probability zero.
-
-\begin{table}[htbp]
+\begin{table}[!htb]
 \centering
-\caption{From the paper to the formalization. Module names are
-relative to \lean{RamseySeven}. The two final modules give the same
-bounds with their respective constants.}
+\caption{Append each module to its path under \lean{RamseySeven}.
+The path \emph{root} means \lean{RamseySeven} itself.}
 \label{tab:formal}
-\begin{tabular}{@{}ll@{}}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lll@{}}
 \toprule
-Mathematical step & Lean modules\\
+Mathematical step & Path & Modules\\
 \midrule
-Proposition~\ref{prop:sandwich}, uniform limit & \lean{Catalogue}, \lean{Limit89}, \lean{Reduction}\\
-Lemma~\ref{lem:prices}, coverage and squares & \lean{Cover}, \lean{PairCheck}, \lean{Squares}\\
-Order-eight bounds and Lemma~\ref{lem:degree} & \lean{Bounds}, \lean{NextBounds}, \lean{Degree}\\
-Lemmas~\ref{lem:gap} and~\ref{lem:null}, cancellations & \lean{Ordinary}, \lean{Nulls}\\
-Lemma~\ref{lem:cost}, completion identity & \lean{Cubic}, \lean{Experiment}, \lean{Bonus}\\
-Proposition~\ref{prop:marked}, finite transfer & \lean{Scoring}, \lean{Carousel}, \lean{Symmetry}\\
-Proposition~\ref{prop:continuous}, quartics & \lean{Grid}, \lean{QuarticCheck}, \lean{Tiles}\\
-Signs and complementary degrees & \lean{PriceForms}, \lean{Curve}, \lean{Twins}\\
-Strict limit and Lemma~\ref{lem:minority} & \lean{UniformSlack}, \lean{Minority}\\
-Complete classes and deletion & \lean{ClassCount}, \lean{Obstruction}\\
-Equal-degree tests & \lean{Ceilings}\\
-Second variation and separation & \lean{Variation}, \lean{FourCycle}\\
-Tensor product and separation & \lean{Tensor}\\
-Theorems~\ref{thm:main} and~\ref{thm:iid} & \lean{Conclusion}, \lean{Short}, \lean{Frontier}\\
+Proposition~\ref{prop:sandwich}, uniform limit & \lean{Sampling} & \lean{Catalogue, Limit89, Reduction}\\
+Lemma~\ref{lem:prices}, coverage and squares & \lean{OrderEight.Coverage} & \lean{Cover, PairCheck}\\
+ & \lean{OrderEight} & \lean{Squares}\\
+Order-eight bounds and Lemma~\ref{lem:degree} & \lean{Certificates.Base} & \lean{Bounds}\\
+ & \lean{Certificates.Next} & \lean{NextBounds}\\
+ & \lean{Sampling} & \lean{Degree}\\
+Lemmas~\ref{lem:gap} and~\ref{lem:null}, cancellations & \lean{Marked} & \lean{Ordinary, Nulls}\\
+Lemma~\ref{lem:cost}, completion identity & \lean{Marked} & \lean{Cubic, Experiment, Bonus}\\
+Proposition~\ref{prop:marked}, finite transfer & \lean{Marked} & \lean{Scoring, Symmetry}\\
+ & \lean{Marked.Contexts} & \lean{Carousel}\\
+Proposition~\ref{prop:continuous}, quartics & \lean{Comparison} & \lean{Grid}\\
+ & \lean{Comparison.Quartic} & \lean{QuarticCheck, Tiles}\\
+Signs and complementary degrees & \lean{Comparison.Bernstein} & \lean{PriceForms, Curve}\\
+ & \lean{Comparison} & \lean{Twins}\\
+Strict limit and Lemma~\ref{lem:minority} & \lean{Sampling} & \lean{UniformSlack, Minority}\\
+Complete classes and deletion & \lean{Limitations} & \lean{ClassCount}\\
+ & root & \lean{Obstruction}\\
+Equal-degree tests & \lean{Limitations} & \lean{Ceilings}\\
+Second variation and separation & \lean{Limitations} & \lean{Variation}\\
+ & root & \lean{FourCycle}\\
+Tensor product and separation & root & \lean{Tensor}\\
+Theorems~\ref{thm:main}, \ref{thm:iid}, \ref{thm:two} and~\ref{thm:twoiid} & \lean{Comparison} & \lean{Conclusion}\\
+ & root & \lean{Short, Frontier}\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\paragraph{Reading the witnesses.}
-Use the rows in \lean{BaseData} and \lean{NextData} for the
-order-eight tests. Divide the Gram dot products by \(10^{22}\)
-for prices and \(10^{24}\) for the symmetric bound.
-For the marked comparison put \(Z=420\cdot10^{14}\).
-The factor \(420\) clears every nonzero class size in~\eqref{eq:overlap}.
-In \lean{FrontierTicket} and \lean{ShortTicket} divide the scalars
-and symmetry entries by \(Z\), the factors in Table~\ref{tab:overlap}
-by \(10^7\) and the potentials by \(42Z\).
-
-To recover the totals in Section~\ref{sec:marked}, sum \lean{result}
-in \lean{Scoring} once per context in the class. Each integer already
-includes the multiplicity and all \(42\) ordered pairs of distinct
-members. Repeat with both within-class families removed, keeping
-the same contexts and all other weights fixed.
-
-See \href{https://github.com/abenenson/ramsey-k7/blob/v1.0.0/TECHNICAL.md\#reading-the-packed-data}{\emph{Reading the packed data} in \lean{TECHNICAL.md}}
-for the decoding rules, both class lists and the coefficients
-needed to reproduce the equal-degree test~\eqref{eq:sample}.
-
-\paragraph{Scope of the check.}
-The declaration \lean{convergence} identifies the infimum over
-uniform independent models with the limit of the minima over
-unordered sets. Within each of \lean{Short} and \lean{Frontier},
-\lean{iid} gives the strict weighted bound, \lean{strict} the strict
-limit and \lean{refined} the minority-loop estimate. The weaker
-\lean{lower} and \lean{finite} remain available. The computation
-includes the orbit and permutation witnesses, the factor products,
-the integer comparisons and their interpretation over the reals.
-The proof depends only on the checks of the proposed coefficients.
-Their discovery and the question of optimality are outside the
-formal statements.
-
-\paragraph{Methods and verification.}
-AI systems assisted with search, checking arguments and the Lean
-formalization. The author directed the work and made the decisions.
-Trust in the formal result reduces to the definitions and the Lean
-kernel.
-
 \renewcommand{\refname}{\texorpdfstring{\pdfbookmark[1]{References}{references}}{}References}
 \begin{thebibliography}{10}
 \small
+\bibitem{arifuddin}
+A.~Arifuddin.
+\href{https://github.com/Foundation-0/math0/blob/ebc6ae8b710acc1f0665a167e711ea7d4c4781bb/studies/extremal-optimization-records-wave2/README.md}{A lower bound for the Ramsey multiplicity of \(K_7\)}.
+\nolinkurl{github.com/Foundation-0/math0}, revision \texttt{ebc6ae8} of 19 December 2026.
+
 \bibitem{conlon}
 D.~Conlon.
 On the Ramsey multiplicity of complete graphs.
 \emph{Combinatorica} \textbf{32} (2012), 171--186.
 \doi{10.1007/s00493-012-2465-x}. \href{https://arxiv.org/abs/0711.4999}{arXiv:0711.4999}.
+
+\bibitem{decaen}
+D.~de Caen.
+Extension of a theorem of Moon and Moser on complete subgraphs.
+\emph{Ars Combinatoria} \textbf{16} (1983), 5--10.
+
+\bibitem{demirbas}
+A.~Demirbas.
+\href{https://github.com/factory-ahmet-demirbas/ramsey-multiplicity-k7-certificate/blob/96c3554b6814bbf17e08622dfa592dd310fefcc8/README.md}{An upper bound for the Ramsey multiplicity constant of \(K_7\)}.
+\nolinkurl{github.com/}\hfil\allowbreak\nolinkurl{factory-ahmet-demirbas/ramsey-multiplicity-k7-certificate}, revision \texttt{96c3554} of 29 November 2026.
 
 \bibitem{dfl}
 A.~Deza, F.~Franek and M.~J.~Liu.
@@ -1640,12 +2021,19 @@ P.~Erd\H{o}s.
 L.~Eriksson.
 \href{https://github.com/lluiseriksson/ramsey-k7-flag-cascade/blob/dc9778a20f79ed56660affa17f30a622a7f49683/README.md}{Sharp \(N=7\) flag-algebra certificates and an exponent-preserving
 neighborhood cascade for the Ramsey multiplicities of \(K_7\) and \(K_8\)}.
-Manuscript and certificates, 2026, revision \texttt{dc9778a}.
+Manuscript and certificates.\newline
+\nolinkurl{github.com/lluiseriksson/ramsey-k7-flag-cascade}, revision \texttt{dc9778a} of 11 December 2026.
+
+\bibitem{gupta}
+M.~Gupta.
+\href{https://github.com/mnn31/ramsey-89d/blob/79f84d893f19ebfec903f0aed656887a71e682e2/README.md}{Pinho's six-clique input in the [Tir2026-89d-v2] cascade}.
+\nolinkurl{github.com/mnn31/ramsey-89d}, revision \texttt{79f84d8} of 18 December 2026.
 
 \bibitem{james}
 jamesal1.
 \href{https://github.com/jamesal1/ramsey_proofs/blob/1f1bdfb46169602c71b3578d67855ac70e975eb0/c89d/PROOF.md}{A lower bound for the Ramsey multiplicity of seven-cliques}.
-Draft and accompanying Lean sources, 17 December 2026, revision \texttt{1f1bdfb}.
+Draft and accompanying Lean sources.
+\nolinkurl{github.com/jamesal1/ramsey_proofs}, revision \texttt{1f1bdfb} of 17 December 2026.
 
 \bibitem{ppss}
 O.~Parczyk, S.~Pokutta, C.~Spiegel and T.~Szab\'o.
@@ -1656,12 +2044,20 @@ New Ramsey multiplicity bounds and search heuristics.
 \bibitem{pinho}
 R.~Pinho.
 \href{https://github.com/rpinho/math-certificates/blob/603b40c6fee0f0c8a5b6cfa2b07f6f96545fb857/c89c/round3/README.md}{Six-clique conditional-square certificate, round 3}.
-Technical note and data, 2026, revision \texttt{603b40c}.
+Technical note and data.
+\nolinkurl{github.com/rpinho/math-certificates}, revision \texttt{603b40c} of 3 November 2026.
 
 \bibitem{upper}
 R.~Pinho.
 \href{https://github.com/rpinho/math-certificates/blob/23d9cab3fe328eff6a92e9bd77524ae338db5732/c89d/round2/README.md}{A step graphon for the Ramsey multiplicity of \(K_7\)}.
-Construction and exact count, 2026, revision~\texttt{23d9cab}.
+Construction and exact count.
+\nolinkurl{github.com/rpinho/math-certificates}, revision \texttt{23d9cab} of 2 December 2026.
+
+\bibitem{radziszowski}
+S.~P.~Radziszowski.
+Small Ramsey numbers.
+\emph{Electronic Journal of Combinatorics}, Dynamic Survey DS1,
+revision 18, 24 April 2026. \doi{10.37236/21}.
 
 \bibitem{razborov}
 A.~A.~Razborov.
@@ -1672,12 +2068,33 @@ Flag algebras.
 \bibitem{roe}
 A.~R\"ohrig.
 \href{https://github.com/AndreRoehrig/optimization-constants-certificates/blob/3d7a6b8f49496d5e7931dbdc45570453bc554435/c89d/README.md}{A lower bound for the Ramsey multiplicity of the seven-clique}.
-Technical note and certificate, 7 December 2026, revision~\texttt{3d7a6b8}.
+Technical note and certificate.
+\nolinkurl{github.com/AndreRoehrig/optimization-constants-certificates}, revision \texttt{3d7a6b8} of 7 December 2026.
+
+\bibitem{shanahan}
+T.~Shanahan.
+Lower bounds for the Ramsey multiplicity of complete graphs.
+Preprint, 23 December 2026. \doi{10.5281/zenodo.25575626}.
 
 \bibitem{thomason}
 A.~Thomason.
 A disproof of a conjecture of Erd\H{o}s in Ramsey theory.
 \emph{Journal of the London Mathematical Society} (2) \textbf{39} (1989),
 246--255. \doi{10.1112/jlms/s2-39.2.246}.
+
+\bibitem{tiruviluamala}
+N.~Tiruviluamala.
+\href{https://github.com/theslyprofessor/opt-certs-2026-12/blob/059163751e408b5b9ebebb0ce750ddda023480d0/C_89d_v2/README.md}{Exact rational/integer certificate for \(C_{89d}\)}.
+\nolinkurl{github.com/theslyprofessor/opt-certs-2026-12}, revision \texttt{0591637} of 18 December 2026.
+
+\bibitem{vanhorn}
+M.~Van Horn.
+\href{https://github.com/mvanhorn/beat-alphaevolve/blob/e7052491aefa78e4b4e4b5eeb1c416159ef4466a/c89d_k7_bent/README.md}{Degree-4 bent-function step graphon for the Ramsey multiplicity of \(K_7\)}.
+\nolinkurl{github.com/mvanhorn/beat-alphaevolve}, revision \texttt{e705249} of 1 December 2026.
+
+\bibitem{wright}
+D.~Wright.
+\href{https://github.com/d3lefts/d3lefts/blob/5af85ce04219e68f5b7cadf3f8e3546dce21c153/research/optimization-constants/2026-12-17/replays-h/89d.zip}{Certificate and replay for 89d}. Replay files.
+\nolinkurl{github.com/d3lefts/d3lefts}, revision \texttt{5af85ce} of 17 December 2026.
 \end{thebibliography}
 \end{document}
