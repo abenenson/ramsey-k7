@@ -6,8 +6,8 @@ authors:
   - family-names: Benenson
     given-names: Adam
     orcid: https://orcid.org/0009-0004-9410-929X
-version: 1.0.0
-date-released: 2026-12-23
+version: 1.1.0
+date-released: 2026-12-29
 repository-code: https://github.com/abenenson/ramsey-k7
 license: Apache-2.0
 keywords:
@@ -24,6 +24,6 @@ preferred-citation:
       given-names: Adam
       orcid: https://orcid.org/0009-0004-9410-929X
   title: "Marked cliques and the Ramsey multiplicity of K7"
-  url: https://github.com/abenenson/ramsey-k7/blob/main/paper/ramsey-k7.pdf
+  url: https://github.com/abenenson/ramsey-k7/blob/v1.1.0/paper/ramsey-k7.pdf
   year: 2026
   month: 12
