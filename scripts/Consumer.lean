@@ -44,3 +44,21 @@ example {n : ℕ} (hn : 7 ≤ n) (b : Fin n → Fin n → Bool)
     (hb : ∀ i j, b i j = b j i) :
     2490698938 / 10^17 < distinctWeight n * fraction b + loopLoss n :=
   Short.refined hn b hb
+
+example (n : ℕ) : graphMinimum n =
+    sInf {r : ℝ | ∃ b : Fin n → Fin n → Bool,
+      (∀ i j, b i j = b j i) ∧ r = fraction b} := rfl
+
+example {n : ℕ} (hn : 7 ≤ n) :
+    c₇ - 21 / (n : ℝ) ≤ graphMinimum n ∧ graphMinimum n ≤ c₇ :=
+  convergence.2 n hn
+
+example {n : ℕ} (b : Fin n → Fin n → Bool) (hb : ∀ i j, b i j = b j i)
+    (p : Fin n → ℝ) (hp : Law p) :
+    2503450279 / 10^17 < mono (bit b) p 7 :=
+  Frontier.iid b hb p hp
+
+example {n : ℕ} (b : Fin n → Fin n → Bool) (hb : ∀ i j, b i j = b j i)
+    (p : Fin n → ℝ) (hp : Law p) :
+    2490698938 / 10^17 < mono (bit b) p 7 :=
+  Short.iid b hb p hp

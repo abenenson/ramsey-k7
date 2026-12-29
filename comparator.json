@@ -1,0 +1,22 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "RamseySeven",
+  "theorem_names": [
+    "RamseySeven.convergence",
+    "RamseySeven.Short.iid",
+    "RamseySeven.Short.lower",
+    "RamseySeven.Short.finite",
+    "RamseySeven.Short.strict",
+    "RamseySeven.Short.refined",
+    "RamseySeven.Frontier.iid",
+    "RamseySeven.Frontier.lower",
+    "RamseySeven.Frontier.finite",
+    "RamseySeven.Frontier.strict",
+    "RamseySeven.Frontier.refined"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

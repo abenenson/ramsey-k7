@@ -5,6 +5,9 @@ import RamseySeven
 #print axioms Comparison.Cover.pairCover
 #print axioms RamseySeven.Base.allPairs
 #print axioms RamseySeven.Base.consequence
+#print axioms Comparison.Sampling.degree_interval
+#print axioms RamseySeven.Mark.gap_zero
+#print axioms RamseySeven.Mark.split_costs
 #print axioms RamseySeven.Mark.doneMotion
 #print axioms RamseySeven.Mark.Short.lower
 #print axioms RamseySeven.Mark.null_zero

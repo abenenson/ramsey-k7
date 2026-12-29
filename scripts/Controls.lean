@@ -1,12 +1,12 @@
 import RamseySeven
-import RamseySeven.ShortMarked
-import RamseySeven.FrontierPrices
-import RamseySeven.FrontierTicket
-import RamseySeven.NextTest
-import RamseySeven.PriceForms
-import RamseySeven.QuarticCheck
-import RamseySeven.Motions
-import RamseySeven.Early
+import RamseySeven.TwoPrice.Marked
+import RamseySeven.FivePrice.Prices
+import RamseySeven.FivePrice.Ticket
+import RamseySeven.Certificates.Next.NextTest
+import RamseySeven.Comparison.Bernstein.PriceForms
+import RamseySeven.Comparison.Quartic.QuarticCheck
+import RamseySeven.OrderEight.Transport.Motions
+import RamseySeven.OrderEight.Coverage.Early
 
 /-! # Regression checks on damaged proposals and boundary cases -/
 

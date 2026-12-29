@@ -1,5 +1,5 @@
 name = "ramsey_seven"
-defaultTargets = ["RamseySeven"]
+defaultTargets = ["RamseySeven", "Verify"]
 
 [leanOptions]
 autoImplicit = false
@@ -11,3 +11,9 @@ rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 
 [[lean_lib]]
 name = "RamseySeven"
+
+[[lean_lib]]
+name = "Verify"
+
+[[lean_lib]]
+name = "Challenge"

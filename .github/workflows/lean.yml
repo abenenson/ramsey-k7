@@ -13,7 +13,7 @@ jobs:
   check:
     if: github.event.repository.private == false
     runs-on: ubuntu-24.04
-    timeout-minutes: 300
+    timeout-minutes: 360
     env:
       LEAN_NUM_THREADS: "2"
     steps:
